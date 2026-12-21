@@ -1,12 +1,18 @@
 cmake_minimum_required(VERSION 3.10)
 
 
-set(SURV_DEBUG OFF CACHE BOOL "Enable or disable debug build")
-set(SURV_BUILD_EXAMPLES OFF CACHE BOOL "Enable examples building")
+set(SURV_DEBUG          OFF         CACHE BOOL      "Enable or disable debug build")
+set(SURV_BUILD_EXAMPLES OFF         CACHE BOOL      "Enable examples building")
 
-set(CGLM_SHARED OFF CACHE BOOL "" FORCE)
-set(CGLM_STATIC ON CACHE BOOL "" FORCE)
-set(CGLM_USE_TEST OFF CACHE BOOL "" FORCE)
+set(CGLM_SHARED         OFF         CACHE BOOL      "" FORCE)
+set(CGLM_STATIC         ON          CACHE BOOL      "" FORCE)
+set(CGLM_USE_TEST       OFF         CACHE BOOL      "" FORCE)
+
+set(GLFW_BUILD_DOCS     OFF         CACHE BOOL      "" FORCE)
+set(GLFW_BUILD_TESTS    OFF         CACHE BOOL      "" FORCE)
+set(GLFW_BUILD_EXAMPLES OFF         CACHE BOOL      "" FORCE)
+set(GLFW_INSTALL        OFF         CACHE BOOL      "" FORCE)
+set(GLFW_LIBRARY_TYPE   "STATIC"    CACHE STRING    "" FORCE)
 
 #
 # DEPENDENCIES
@@ -14,11 +20,9 @@ set(CGLM_USE_TEST OFF CACHE BOOL "" FORCE)
 
 add_subdirectory(deps/glad)
 add_subdirectory(deps/cglm)
-
+add_subdirectory(deps/glfw)
 
 project(surv LANGUAGES C VERSION 0.1.0)
-
-find_package(glfw3)
 
 add_library(surv_headers INTERFACE)
 target_include_directories(surv_headers INTERFACE $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>)
