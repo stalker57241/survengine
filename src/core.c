@@ -25,6 +25,7 @@ static struct {
 
 extern int preinit ( void );
 extern void postterminate ( void );
+extern void postterminate ( void );
 
 void survLoadScene ( const Scene* scene ) {
     state.nextScene = scene;
@@ -88,7 +89,7 @@ int main ( int argc, const char* argv[] ) {
     
     if ( state.sterm ) state.sterm ( &state.payload );
     postterminate();
-    survDestroyWindow( state.payload.rootwin );
+    srvDestroyWindow( state.payload.rootwin );
     renderTerminate ( );
     return state.status;
 }
