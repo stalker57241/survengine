@@ -217,29 +217,14 @@ static const Scene main_scene = {
 };
 
 int preinit ( void ) {
-    /* Initializes user-defined systems, loads current scene, sets title */
-    survSetTitle ( "Example window" );
     survLoadScene ( &main_scene );
     return OK;
 }
 
 void postterminate ( void ) {
-    /* PLACEHOLDER */
-    /* For closing user-defined systems, which work all time along */
-    /* PLACEHOLDER */
-    /* For closing user-defined systems, which work all time along */
+    return;
 }
 ```
-
-## Screenshots
-
-### [Triangle test](examples/triangletest/loader.c)
-
-![Screenshot0](docs/screenshot0.png)
-
-### [ECS example](examples/ecsexample/loader.c)
-
-![Screenshot1](docs/screenshot1.png)
 
 ## Links
 
