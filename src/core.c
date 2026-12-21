@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#define MAX_DELTA_TIME 0.1
 
 static struct {
     int status;
@@ -47,8 +48,20 @@ int main ( int argc, const char* argv[argc] ) {
         return -1;
     }
     state.status = preinit ( );
+    if (state.status != 0) {
+        state.playing = 0;
+    }
+
+    double last_time = glfwGetTime ( );
 
     while ( state.playing == 1 ) {
+        double current_time = glfwGetTime ( );
+        double delta = current_time - last_time;
+        last_time = current_time;
+
+        if (delta > MAX_DELTA_TIME) delta = MAX_DELTA_TIME;
+        state.payload.delta = delta;
+
         if ( state.nextScene ) {
             if ( state.sterm ) state.sterm ( &state.payload );
             applyScene ( );

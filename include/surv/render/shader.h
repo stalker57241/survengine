@@ -11,6 +11,6 @@ enum ShaderType {
 
 #define SHADER_MAX 1024
 
-shader_t readShader ( window_t, const char*, enum ShaderType type );
-void destroyShader ( window_t, shader_t );
+shader_t srvReadShader ( window_t, const char*, enum ShaderType type );
+void srvDestroyShader ( window_t, shader_t );
 #endif /* SURV_SHADER_H */

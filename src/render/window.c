@@ -19,7 +19,6 @@ static struct Window {
     GLFWwindow* window;
     GladGLContext context;
     void* handlers[INPUT_EVENT_TYPE_MAX];
-    char payload[WINDOW_PAYLOAD_MAX];
 } windows[WINDOW_MAX] = { 0 };
 
 /* WINDOW PAYLOAD */
@@ -45,9 +44,6 @@ static int preinitWindow( GLFWwindow* realwindow, struct Window* window ) {
     glfwMakeContextCurrent( realwindow );
     gladLoaderLoadGLContext ( &window->context );
     memset ( windows[last_window].handlers, 0, sizeof( void* [INPUT_EVENT_TYPE_MAX] ) );
-    memset ( windows[last_window].payload, 0, WINDOW_PAYLOAD_MAX );
-
-    renderObjectsInit ( (window - windows) );
 
     return OK;
 }
@@ -96,8 +92,6 @@ int srvDestroyWindow ( window_t window ) {
 
     glfwDestroyWindow(windows[window].window);
     memset(windows[window].handlers, 0, sizeof(void*[INPUT_EVENT_TYPE_MAX]));
-
-    renderObjectsTerminate ( window );
 
     gladLoaderUnloadGLContext( &(windows[window].context) );
     return OK;
@@ -178,13 +172,5 @@ int windowGetContext ( GladGLContext** pctx, window_t window ) {
     if (window > last_window || windows[window].window == NULL) return FAIL;
 
     *pctx = &windows[window].context;
-    return OK;
-}
-
-int windowGetPayload ( window_t window, char** payload ) {
-    if (window > last_window || windows[window].window == NULL) return FAIL;
-    if (!payload) return FAIL;
-
-    *payload = windows[window].payload;
     return OK;
 }

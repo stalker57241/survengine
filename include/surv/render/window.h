@@ -9,7 +9,7 @@
 #define DEFAULT_WIDTH 800
 #define DEFAULT_HEIGHT 450
 #define DEFAULT_SIZE ((Vector2) {DEFAULT_WIDTH, DEFAULT_HEIGHT})
-#define DEFAULT_RECT ((Vector2) {0, 0}, DEFAULT_SIZE)
+#define DEFAULT_RECT ((Rect2) { {0, 0}, DEFAULT_SIZE})
 
 typedef unsigned int window_t;
 

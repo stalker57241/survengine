@@ -9,12 +9,31 @@
 #include "surv/render/window.h"
 
 
-static shader_t shaders[SHADER_MAX];
-static shader_t shader_last;
+static shader_t shaders[SHADER_MAX * WINDOW_MAX] = { 0 };
+static shader_t shader_last[WINDOW_MAX] = {
+    SHADER_MAX * 0,
+    SHADER_MAX * 1,
+    SHADER_MAX * 2,
+    SHADER_MAX * 3,
+    SHADER_MAX * 4,
+    SHADER_MAX * 5,
+    SHADER_MAX * 6,
+    SHADER_MAX * 7,
+    SHADER_MAX * 8,
+    SHADER_MAX * 9,
+    SHADER_MAX * 10,
+    SHADER_MAX * 11,
+    SHADER_MAX * 12,
+    SHADER_MAX * 13,
+    SHADER_MAX * 14,
+    SHADER_MAX * 15,
+};
+static shader_t gapcount[WINDOW_MAX] = { 0 };
+
 static char* readfile ( const char* path, int* length ) {
+    char* buffer = NULL;
     if ( !length ) goto no_file;
     FILE* f = fopen ( path, "rb" );
-    char* buffer = NULL;
     
     if (!f) goto no_file;
     
@@ -38,46 +57,94 @@ static char* readfile ( const char* path, int* length ) {
     \brief read some shader code from `path`
     \param[in]    path    path to file
     \param[in]    type    type of shader
-    \retval `-1` when errors shader idx when `OK`
+    \retval `0` when errors
+    \retval shader idx when `OK`
 */
-shader_t readShader( window_t window, const char* path, enum ShaderType type ) {
-    if (shader_last >= SHADER_MAX || window > WINDOW_MAX) return -1;
+
+shader_t srvReadShader ( window_t window, const char* path, enum ShaderType type ) {
+    if (window >= WINDOW_MAX ) return 0;
     int flen = 0;
     char* file = readfile( path, &flen );
-    if (!file) return -1;
+    if (!file) return 0;
     GladGLContext* gl;
-    windowGetContext(&gl, window);
+    windowGetContext ( &gl, window );
     int stype;
-    switch (type) {
+    switch ( type ) {
     case SHADER_TYPE_VERTEX:
         stype = GL_VERTEX_SHADER;
         break;
     case SHADER_TYPE_FRAGMENT:
         stype = GL_FRAGMENT_SHADER;
         break;
-    default: return -1;
+    default: 
+        free ( file );
+        return 0;
     }
-    shaders[shader_last] = gl->CreateShader(stype);
+    shader_t start = SHADER_MAX * window;
+    shader_t idx = 0;
+    int found_gap = 0;
+    if ( gapcount [window] > 0 ) {
+        for ( shader_t offi = 0; offi < shader_last[window] - start; offi++ ) {
+            if ( shaders [start + offi] == 0 ) {
+                idx = start + offi;
+                found_gap = 1;
+                break;
+            }
+        }
+    }
+    
+    if ( !found_gap ) {
+        if ( shader_last [window] >= SHADER_MAX * ( window + 1 ) ) {
+            free ( file );
+            return 0;
+        }
+        idx = shader_last [window];
+    }
+    
+    shaders [idx] = gl->CreateShader ( stype );
+    if ( shaders [idx] == 0) return 0;
 
-    gl->ShaderSource ( shaders[shader_last], 1, (const GLchar* const*) &file, &flen );
-    gl->CompileShader ( shaders[shader_last] );
-    int status = GL_TRUE;
-    gl->GetShaderiv( shaders[shader_last], GL_COMPILE_STATUS, &status );
-    if (status == GL_TRUE) return shader_last++;
+    gl->ShaderSource ( shaders[idx], 1, (const GLchar* const*) &file, &flen );
+    gl->CompileShader ( shaders[idx] );
+    free(file);
+    int status = GL_FALSE;
+    gl->GetShaderiv( shaders[idx], GL_COMPILE_STATUS, &status );
+    if (status == GL_TRUE) {
+        if ( !found_gap ) shader_last[window]++;
+        else gapcount [window] --;
+        return idx + 1;
+    }
 #ifdef SHADER_DEBUG
-    gl->GetShaderiv( shaders[shader_last], GL_INFO_LOG_LENGTH, &status );
-    char* buffer = calloc ( status, sizeof (char) );
-    gl->GetShaderInfoLog ( shaders[shader_last], status, &status, buffer );
-    fprintf ( stderr, "%*s\n", status, buffer);
+    gl->GetShaderiv( shaders[idx], GL_INFO_LOG_LENGTH, &status );
+    if (status > 0) {
+        char* buffer = calloc ( status, sizeof (char) );
+        if ( buffer ) {
+            gl->GetShaderInfoLog ( shaders[idx], status, &status, buffer );
+            fprintf ( stderr, "%*s\n", status, buffer);
+            free(buffer);
+        }
+    }
 #endif
-    gl->DeleteShader(shaders[shader_last]);
-    shaders[shader_last] = 0;
-    return -1;
+    gl->DeleteShader(shaders[idx]);
+    shaders[idx] = 0;
+    return 0;
 }
 
-void destroyShader ( window_t window, shader_t shader ) {
-    if ( shader > shader_last || window > WINDOW_MAX) return;
+void srvDestroyShader ( window_t window, shader_t shader ) {
+    if ( window >= WINDOW_MAX || shader <= SHADER_MAX * window || shader > SHADER_MAX * ( window + 1 ) ) return;
+    
     GladGLContext* gl;
-    if (windowGetContext(&gl, window) == FAIL) return;
-    gl->DeleteShader(shaders[shader_last]);
+    if ( windowGetContext ( &gl, window ) == FAIL) return;
+    if ( shaders[shader - 1] == 0 ) return;
+
+    gl->DeleteShader(shaders[shader - 1]);
+    shaders[shader - 1] = 0;
+    gapcount [window] ++;
+}
+
+/* ENGINE */
+
+unsigned int getShaderId ( shader_t shader ) {
+    if (shader == 0 || shader > SHADER_MAX * WINDOW_MAX) return 0;
+    return shaders[shader - 1];
 }

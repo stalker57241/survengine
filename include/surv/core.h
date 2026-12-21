@@ -1,10 +1,12 @@
 #ifndef SURV_CORE_H
 #define SURV_CORE_H
 
+#include <stdbool.h>
 
 /* Types */
 
-typedef struct { 
+typedef struct {
+    double delta;
     void* ptr;
 } Payload;
 typedef void (*sceneInit)( Payload* );

@@ -1,0 +1,132 @@
+#include "surv/core.h"
+#include "surv/common.h"
+
+#include "surv/render/window.h"
+#include "surv/render/shader.h"
+#include "surv/render/shaderprogram.h"
+#include "surv/render/renderobject.h"
+#include "cglm/struct.h"
+
+typedef struct {
+    window_t window;
+    shaderprogram_t program;
+    renderobject_t triangle;
+
+    float angle;
+    float time_acc;
+    vec3s pos;
+    vec3s campos;
+} TriangleSceneData;
+
+typedef struct {
+    float pos[3];
+    float color[3];
+} Vertex;
+
+static TriangleSceneData state;
+
+static void onInit ( Payload* payload ) {
+	TriangleSceneData* data = payload->ptr;
+
+	data->angle = 0.0f;
+	data->time_acc = 0.0f;
+	data->pos = (vec3s){{ 0.0f, 0.0f, 0.0f }};
+	data->campos = (vec3s){{ 0.0f, 0.0f, 3.0f }};
+
+	shader_t vs = srvReadShader ( data->window, "triangle.vertex.glsl", SHADER_TYPE_VERTEX );
+	shader_t fs = srvReadShader ( data->window, "triangle.fragment.glsl", SHADER_TYPE_FRAGMENT );
+	data->program = srvCreateProgramFrom ( data->window, 2, vs, fs );
+	srvDestroyShader ( data->window, vs );
+	srvDestroyShader ( data->window, fs );
+
+	static const Vertex vertices[] = {
+		{ { -0.5f, -0.5f, 0.0f }, { 1.0f, 0.0f, 0.0f } },
+		{ {  0.5f, -0.5f, 0.0f }, { 0.0f, 1.0f, 0.0f } },
+		{ {  0.0f,  0.5f, 0.0f }, { 0.0f, 0.0f, 1.0f } },
+	};
+
+	static const vertexattrib_t attribs[] = {
+		{ 0, 3, SURV_TYPE_FLOAT, false, offsetof ( Vertex, pos ) },
+		{ 1, 3, SURV_TYPE_FLOAT, false, offsetof ( Vertex, color ) },
+	};
+
+	srvSpawnRenderObject ( &data->triangle, data->window );
+	srvRenderObjectSetData ( 
+		data->window,
+		data->triangle,
+		vertices,
+		sizeof ( Vertex ),
+		3,
+		NULL,
+		0,
+		attribs,
+		2,
+		SURV_DRAW_TRIANGLES,
+		SURV_USAGE_STATIC_DRAW
+	);
+}
+
+static void onUpdate ( Payload* payload ) {
+	TriangleSceneData* data = (TriangleSceneData*)payload->ptr;
+
+	if ( srvWindowShouldClose ( data->window ) ) {
+		survStopPlay ( );
+		return;
+	}
+
+	float dt = (float) payload->delta;
+	data->time_acc += dt;
+	data->angle += glm_rad ( 90.0f ) * dt;
+	data->pos.x = sinf ( data->time_acc * 2.0f ) * 1.2f;
+}
+
+static void onRender ( Payload* payload ) {
+	TriangleSceneData* data = (TriangleSceneData*)payload->ptr;
+
+	mat4s model = glms_mat4_identity ( );
+	model = glms_translate ( model, data->pos );
+	model = glms_rotate_y ( model, data->angle );
+
+	mat4s view = glms_lookat (
+		data->campos,
+		(vec3s){{ 0.0f, 0.0f, 0.0f }},
+		(vec3s){{ 0.0f, 1.0f, 0.0f }}
+	);
+	mat4s proj = glms_perspective ( glm_rad ( 60.0f ), (float)DEFAULT_WIDTH / (float)DEFAULT_HEIGHT, 0.1f, 100.0f );
+
+	srvWindowClear ( data->window );
+	
+	spSetMat4 ( data->window, data->program, "u_Model",      (const float*)model.raw );
+	spSetMat4 ( data->window, data->program, "u_View",       (const float*)view.raw );
+	spSetMat4 ( data->window, data->program, "u_Projection", (const float*)proj.raw );
+
+
+	srvRenderObjectDraw ( data->window, data->triangle, data->program );
+	srvWindowSwapBuffers ( data->window );
+}
+
+static void onTerminate ( Payload* payload ) {
+	TriangleSceneData* data = (TriangleSceneData*)payload->ptr;
+
+	srvDropRenderObject ( data->window, data->triangle );
+	srvDestroyProgram ( data->window, data->program );
+	srvDestroyWindow ( data->window );
+}
+
+static const Scene game = {
+	.payload = &state,
+	.init = onInit,
+	.update = onUpdate,
+	.render = onRender,
+	.terminate = onTerminate,
+};
+
+
+int preinit ( void ) {
+	if ( srvWindowSpawn ( &state.window, "surv engine - Triangle test") != OK ) {
+		return FAIL;
+	}
+
+	survLoadScene ( &game );
+	return OK;
+}

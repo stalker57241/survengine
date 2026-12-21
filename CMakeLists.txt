@@ -2,12 +2,19 @@ cmake_minimum_required(VERSION 3.10)
 
 
 set(SURV_DEBUG OFF CACHE BOOL "Enable or disable debug build")
+set(SURV_BUILD_EXAMPLES OFF CACHE BOOL "Enable examples building")
+
+set(CGLM_SHARED OFF CACHE BOOL "" FORCE)
+set(CGLM_STATIC ON CACHE BOOL "" FORCE)
+set(CGLM_USE_TEST OFF CACHE BOOL "" FORCE)
 
 #
 # DEPENDENCIES
 #
 
 add_subdirectory(deps/glad)
+add_subdirectory(deps/cglm)
+
 
 project(surv LANGUAGES C VERSION 0.1.0)
 
@@ -20,9 +27,11 @@ add_library(render src/render/window.c
     src/render/render.c
     src/render/renderobject.c
     src/render/shader.c
+    src/render/shaderprogram.c
 )
 if ( SURV_DEBUG )
     target_compile_definitions(render PRIVATE SHADER_DEBUG)
+    target_compile_definitions(render PRIVATE PROGRAM_DEBUG)
 endif()
 
 target_compile_definitions(render PRIVATE ENGINE GLFW_INCLUDE_NONE RENDER)
@@ -31,6 +40,14 @@ target_link_libraries(render PRIVATE surv_headers glfw gl)
 
 add_library(core src/core.c)
 target_compile_definitions(core PRIVATE ENGINE)
-target_link_libraries(core PUBLIC surv_headers render)
+target_link_libraries(core PUBLIC surv_headers render cglm m)
 
 add_library(${PROJECT_NAME} ALIAS core)
+
+#
+# Examples
+#
+
+if ( SURV_BUILD_EXAMPLES )
+    add_subdirectory(examples)
+endif()

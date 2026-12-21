@@ -17,13 +17,9 @@ void renderPollEvents ( void );
 
 void renderKeyCallback ( GLFWwindow* window, int key, int scancode, int action, int mods );
 
-int renderObjectsInit ( window_t window );
-int renderObjectsTerminate ( window_t window );
-
 int windowGetIndex ( window_t*, GLFWwindow* );
 
 void* windowGethandler ( window_t, enum InputEventType type );
-int windowGetPayload ( window_t window, char** payload );
 
 #       ifdef RENDER
 #           include "glad/gl.h"
