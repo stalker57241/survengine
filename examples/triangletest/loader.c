@@ -1,16 +1,19 @@
 #include "surv/core.h"
 #include "surv/common.h"
 
+#include "surv/render/texture.h"
 #include "surv/render/window.h"
 #include "surv/render/shader.h"
 #include "surv/render/shaderprogram.h"
 #include "surv/render/renderobject.h"
 #include "cglm/struct.h"
+#include <stddef.h>
 
 typedef struct {
     window_t window;
     shaderprogram_t program;
     renderobject_t triangle;
+	texture_t texture;
 
     float angle;
     float time_acc;
@@ -19,8 +22,9 @@ typedef struct {
 } TriangleSceneData;
 
 typedef struct {
-    float pos[3];
-    float color[3];
+    vec3s pos;
+	vec2s uv;
+    vec3s color;
 } Vertex;
 
 static TriangleSceneData state;
@@ -45,14 +49,15 @@ static void onInit ( Payload* payload ) {
 	srvDestroyShader ( data->window, fs );
 
 	static const Vertex vertices[] = {
-		{ { -0.5f, -0.5f, 0.0f }, { 1.0f, 0.0f, 0.0f } },
-		{ {  0.5f, -0.5f, 0.0f }, { 0.0f, 1.0f, 0.0f } },
-		{ {  0.0f,  0.5f, 0.0f }, { 0.0f, 0.0f, 1.0f } },
+		{ { -0.5f, -0.5f, 0.0f }, {0.0f, 0.0f}, { 1.0f, 0.0f, 0.0f } },
+		{ {  0.5f, -0.5f, 0.0f }, {1.0f, 0.0f}, { 0.0f, 1.0f, 0.0f } },
+		{ {  0.0f,  0.5f, 0.0f }, {0.5f, 1.0f}, { 0.0f, 0.0f, 1.0f } },
 	};
 
 	static const vertexattrib_t attribs[] = {
-		{ 0, 3, SURV_TYPE_FLOAT, false, offsetof ( Vertex, pos ) },
-		{ 1, 3, SURV_TYPE_FLOAT, false, offsetof ( Vertex, color ) },
+		{ 0, 3, SURV_TYPE_FLOAT, false, offsetof ( Vertex, pos )	},
+		{ 1, 2, SURV_TYPE_FLOAT, false, offsetof ( Vertex, uv )		},
+		{ 2, 3, SURV_TYPE_FLOAT, false, offsetof ( Vertex, color )	},
 	};
 
 	srvSpawnRenderObject ( &data->triangle, data->window );
@@ -61,13 +66,18 @@ static void onInit ( Payload* payload ) {
 		data->triangle,
 		vertices,
 		sizeof ( Vertex ),
-		3,
+		sizeof ( vertices ) / sizeof ( Vertex ),
 		NULL,
 		0,
 		attribs,
-		2,
+		sizeof ( attribs ) / sizeof ( vertexattrib_t ),
 		SURV_DRAW_TRIANGLES,
 		SURV_USAGE_STATIC_DRAW
+	);
+	srvSpawnTextureFromFile(
+		&data->texture, data->window, "testpic.png",
+		SURV_FILTER_NEAREST,
+		SURV_WRAP_REPEAT
 	);
 }
 
@@ -98,16 +108,14 @@ static void onRender ( Payload* payload ) {
 		(vec3s){{ 0.0f, 1.0f, 0.0f }}
 	);
 	mat4s proj = glms_perspective ( glm_rad ( 60.0f ), (float)DEFAULT_WIDTH / (float)DEFAULT_HEIGHT, 0.1f, 100.0f );
-
-	srvWindowClear ( data->window );
-	
+	srvTextureBind ( data->window, data->texture, 0 );
+	spSetInt  ( data->window, data->program, "u_Texture", 0 );
 	spSetMat4 ( data->window, data->program, "u_Model",      (const float*)model.raw );
 	spSetMat4 ( data->window, data->program, "u_View",       (const float*)view.raw );
 	spSetMat4 ( data->window, data->program, "u_Projection", (const float*)proj.raw );
 
 
 	srvRenderObjectDraw ( data->window, data->triangle, data->program );
-	srvWindowSwapBuffers ( data->window );
 }
 
 static void onTerminate ( Payload* payload ) {
@@ -128,10 +136,7 @@ static const Scene game = {
 
 
 int preinit ( void ) {
-	if ( srvWindowSpawn ( &state.window, "surv engine - Triangle test") != OK ) {
-		return FAIL;
-	}
-
+	survSetTitle ( "Triangle test - Surv Engine" );
 	survLoadScene ( &game );
 	return OK;
 }

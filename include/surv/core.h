@@ -1,12 +1,14 @@
 #ifndef SURV_CORE_H
 #define SURV_CORE_H
 
+#include "surv/render/common.h"
 #include <stdbool.h>
 
 /* Types */
 
 typedef struct {
     double delta;
+    window_t rootwin;
     void* ptr;
 } Payload;
 typedef void (*sceneInit)( Payload* );
@@ -27,5 +29,6 @@ typedef struct {
 void survLoadScene ( const Scene* );
 void survSetExitCode ( int code );
 void survStopPlay ( void );
+void survSetTitle ( const char _title[64] );
 
 #endif /* SURV_CORE_H */

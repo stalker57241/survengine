@@ -11,5 +11,6 @@ add_custom_command(TARGET triangletest POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "${CMAKE_CURRENT_SOURCE_DIR}/triangle.vertex.glsl"
         "${CMAKE_CURRENT_SOURCE_DIR}/triangle.fragment.glsl"
+        "${CMAKE_CURRENT_SOURCE_DIR}/assets/testpic.png"
         "$<TARGET_FILE_DIR:triangletest>"
 )

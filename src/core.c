@@ -4,19 +4,22 @@
 #include "surv/render/window.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define MAX_DELTA_TIME 0.1
+
 
 static struct {
     int status;
     int playing;
+    char title[64];
     Payload payload;
     sceneTerminate sterm;
     sceneRender srender;
     sceneUpdate supdate;
     const Scene* nextScene;
 } state = {
-    0, 1, { .ptr = NULL },
+    0, 1, "Surv engine", { .ptr = NULL },
     NULL, NULL, NULL, NULL,
 };
 
@@ -31,6 +34,10 @@ void survSetExitCode ( int code ) {
 }
 void survStopPlay ( void ) {
     state.playing = 0;
+}
+
+void survSetTitle ( const char _title[64] ) {
+    memcpy(state.title, _title, MAX(strlen(_title), 64));
 }
 
 static void applyScene ( void ) {
@@ -48,6 +55,9 @@ int main ( int argc, const char* argv[argc] ) {
         return -1;
     }
     state.status = preinit ( );
+    if ( srvWindowSpawn ( &state.payload.rootwin, state.title) != OK ) {
+		return FAIL;
+	}
     if (state.status != 0) {
         state.playing = 0;
     }
@@ -70,10 +80,14 @@ int main ( int argc, const char* argv[argc] ) {
         
         if ( state.supdate ) state.supdate ( &state.payload );
         
+        srvWindowClear( state.payload.rootwin );
         if ( state.srender ) state.srender ( &state.payload );
+        srvWindowSwapBuffers( state.payload.rootwin );
         renderPollEvents ( );
     }
+    
     if ( state.sterm ) state.sterm ( &state.payload );
+    srvDestroyWindow( state.payload.rootwin );
     renderTerminate ( );
     return state.status;
 }

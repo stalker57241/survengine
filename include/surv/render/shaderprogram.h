@@ -9,4 +9,17 @@ typedef unsigned int shaderprogram_t;
 shaderprogram_t srvCreateProgramFrom ( window_t, unsigned int shadercount, ... );
 void srvDestroyProgram ( window_t, shaderprogram_t );
 
+// Scalars
+void spSetInt   ( window_t window, shaderprogram_t program, const char* name, int value );
+void spSetFloat ( window_t window, shaderprogram_t program, const char* name, float value );
+
+// Vectors
+void spSetVec2  ( window_t window, shaderprogram_t program, const char* name, const float* vec2 );
+void spSetVec3  ( window_t window, shaderprogram_t program, const char* name, const float* vec3 );
+void spSetVec4  ( window_t window, shaderprogram_t program, const char* name, const float* vec4 );
+
+// Matrices
+void spSetMat3  ( window_t window, shaderprogram_t program, const char* name, const float* mat3 );
+void spSetMat4  ( window_t window, shaderprogram_t program, const char* name, const float* mat4 );
+
 #endif /* SURV_SHADERPROGRAM_H */
