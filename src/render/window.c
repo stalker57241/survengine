@@ -35,20 +35,31 @@ static GLFWwindow* spawnWindow ( const char* name, unsigned int width, unsigned 
     glfwWindowHint(GLFW_POSITION_Y, y);
 
     GLFWwindow* window = glfwCreateWindow(width, height, name, NULL, NULL);
-    glfwSetKeyCallback(window, renderKeyCallback);
+    if ( window == NULL ) return NULL;
 
+    glfwSetKeyCallback( window, renderKeyCallback );
+    glfwSetMouseButtonCallback( window, renderMouseButtonCallback );
+    glfwSetCursorPosCallback ( window, renderCursorPosCallback );
     return window;
 }
-static int preinitWindow( GLFWwindow* realwindow, struct Window* window ) {
+static int preinitWindow ( GLFWwindow* realwindow, struct Window* window ) {
     window->window = realwindow;
     glfwMakeContextCurrent( realwindow );
     gladLoaderLoadGLContext ( &window->context );
     memset ( windows[last_window].handlers, 0, sizeof( void* [INPUT_EVENT_TYPE_MAX] ) );
 
+    renderFirstMouse ( (window_t) ( window - windows ) );
+    window->context.Enable ( GL_DEPTH_TEST );
+    window->context.Enable ( GL_CULL_FACE );
+
+    window->context.DepthFunc ( GL_LESS );
+    window->context.CullFace ( GL_BACK );
+    window->context.FrontFace ( GL_CCW );
+
     return OK;
 }
 int srvWindowSpawn ( window_t* window, const char* name ) {
-    if ( !window && last_window < WINDOW_MAX ) return FAIL;
+    if ( !window || last_window >= WINDOW_MAX ) return FAIL;
     GLFWwindow* win = spawnWindow ( name, DEFAULT_WIDTH, DEFAULT_HEIGHT, 0, 0 );
     if ( !win ) return FAIL;
     if (last_window == 0) {
@@ -60,7 +71,7 @@ int srvWindowSpawn ( window_t* window, const char* name ) {
     return OK;
 }
 int srvWindowSpawnV ( window_t* window, const char* name, Vector2 size ) {
-    if ( !window && last_window < WINDOW_MAX ) return FAIL;
+    if ( !window || last_window >= WINDOW_MAX ) return FAIL;
     GLFWwindow* win = spawnWindow(name, size.x, size.y, 0, 0);
     if ( !win ) return FAIL;
     if (last_window == 0) {
@@ -74,7 +85,7 @@ int srvWindowSpawnV ( window_t* window, const char* name, Vector2 size ) {
 }
 
 int srvWindowSpawnR ( window_t* window, const char* name, Rect2 rect ) {
-    if ( !window && last_window < WINDOW_MAX ) return FAIL;
+    if ( !window || last_window >= WINDOW_MAX ) return FAIL;
     GLFWwindow* win = spawnWindow(name, rect.size.x, rect.size.y, rect.start.x, rect.start.y);
     if ( !win ) return FAIL;
     if (last_window == 0) {
@@ -88,9 +99,12 @@ int srvWindowSpawnR ( window_t* window, const char* name, Rect2 rect ) {
 }
 
 int srvDestroyWindow ( window_t window ) {
-    if ( window > last_window ) return FAIL;
+    if ( window >= last_window ) return FAIL;
 
+    windows[window].context.Disable ( GL_DEPTH_TEST );
+    windows[window].context.Disable ( GL_CULL_FACE );
     glfwDestroyWindow(windows[window].window);
+    windows[window].window = NULL;
     memset(windows[window].handlers, 0, sizeof(void*[INPUT_EVENT_TYPE_MAX]));
 
     gladLoaderUnloadGLContext( &(windows[window].context) );
@@ -127,13 +141,13 @@ int srvWindowSetKeyHandler ( window_t window, keyhandlerfn fn ) {
 
 int srvWindowSetMouseButtonHandler ( window_t window, mousebuttonhandlerfn fn ) {
     if (window > last_window || windows[window].window == NULL) return FAIL;
-    windows[window].handlers[INPUT_EVENT_KEY] = fn;
+    windows[window].handlers[INPUT_EVENT_MOUSE_BUTTON] = fn;
     return OK;
 }
 
 int srvWindowSetMouseMotionHandler ( window_t window, mousemotionhandlerfn fn ) {
     if (window > last_window || windows[window].window == NULL) return FAIL;
-    windows[window].handlers[INPUT_EVENT_KEY] = fn;
+    windows[window].handlers[INPUT_EVENT_MOUSE_MOTION] = fn;
     return OK;
 }
 
@@ -142,14 +156,7 @@ int srvWindowClear ( window_t window ) {
     windows[window].context.Clear ( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
     return OK;
 }
-/* TESTING */
-int srvWindowTest ( window_t window ) {
-    if (window > last_window || windows[window].window == NULL) return FAIL;
-    GladGLContext* gl = &windows[window].context;
 
-    gl->ClearColor(0.2f, 0.3f, 0.16f, 1.0f);
-    return OK;
-}
 /* ENGINE */
 
 int windowGetIndex ( window_t* index, GLFWwindow* window ) {
@@ -169,7 +176,7 @@ void* windowGethandler ( window_t window, enum InputEventType type ) {
 }
 
 int windowGetContext ( GladGLContext** pctx, window_t window ) {
-    if (window > last_window || windows[window].window == NULL) return FAIL;
+    if (window > last_window || windows[window].window == NULL || pctx == NULL) return FAIL;
 
     *pctx = &windows[window].context;
     return OK;

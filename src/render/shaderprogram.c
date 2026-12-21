@@ -66,21 +66,35 @@ shaderprogram_t srvCreateProgramFrom ( window_t window, unsigned int shadercount
 	va_start ( args, shadercount );
 	va_copy( detach, args );
 	
+	int valid = 1;
 	for ( unsigned int i = 0; i < shadercount; i++ ) {
 		shader_t shid = va_arg ( args, shader_t );
-		GLuint shader = getShaderId ( shid );
-		if ( shader != 0 ) {
-			gl->AttachShader ( programs[idx], shader );
+		if ( shid <= SHADER_MAX * window || shid > SHADER_MAX * ( window + 1 ) ) {
+			valid = 0;
+			break;
 		}
+		GLuint shader = getShaderId ( shid );
+		if ( shader == 0 ) {
+			valid = 0;
+			break;
+		}
+		gl->AttachShader ( programs[idx], shader );
 	}
 	va_end ( args );
 
+	if ( !valid ) {
+		va_end ( detach );
+		gl->DeleteProgram ( programs[idx] );
+		programs[idx] = 0;
+		return 0;
+	}
+
 	gl->LinkProgram( programs [idx] );
 
-	for ( int i = 0; i < shadercount; i++ ) {
+	for ( unsigned int i = 0; i < shadercount; i++ ) {
 		shader_t shid = va_arg ( detach, shader_t );
 		GLuint shader = getShaderId ( shid );
-		if ( shader > 0 ) {
+		if ( shader != 0 ) {
 			gl->DetachShader ( programs[idx], shader );
 		}
 	}
@@ -131,7 +145,10 @@ unsigned int getProgramId ( shaderprogram_t program ) {
 }
 
 void spUseProgram ( window_t window, shaderprogram_t program ) {
-	if ( program <= SHADERPROGRAM_MAX * window || program > SHADERPROGRAM_MAX * ( window + 1 ) ) return;
+	if (	window >= WINDOW_MAX ||
+		program <= SHADERPROGRAM_MAX * window ||
+		program > SHADERPROGRAM_MAX * ( window + 1 )
+	) return;
 	unsigned int id = getProgramId ( program );
 	if (id == 0) return;
 

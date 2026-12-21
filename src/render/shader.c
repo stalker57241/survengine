@@ -1,12 +1,15 @@
-#include "surv/render/shader.h"
-#include <GLFW/glfw3.h>
 #include <stdio.h>
 #include <stdlib.h>
+
 #include "glad/gl.h"
+
 #include "render.h"
+
 #include "surv/common.h"
+
 #include "surv/render/common.h"
 #include "surv/render/window.h"
+#include "surv/render/shader.h"
 
 
 static shader_t shaders[SHADER_MAX * WINDOW_MAX] = { 0 };
@@ -30,24 +33,27 @@ static shader_t shader_last[WINDOW_MAX] = {
 };
 static shader_t gapcount[WINDOW_MAX] = { 0 };
 
-static char* readfile ( const char* path, int* length ) {
+static char* readfile ( const char* path, size_t* length ) {
     char* buffer = NULL;
-    if ( !length ) goto no_file;
+    if ( !path || !length ) goto no_file;
     FILE* f = fopen ( path, "rb" );
     
-    if (!f) goto no_file;
+    if ( !f ) goto no_file;
     
-    fseek(f, 0, SEEK_END);
-    *length = ftell(f);
-    fseek(f, 0, SEEK_SET);
-    
+    if ( fseek ( f, 0, SEEK_END ) != 0 ) goto no_buffer;
+    long size = ftell ( f );
+    if ( size <= 0 ) goto no_buffer;
+    if ( fseek ( f, 0, SEEK_SET ) != 0 ) goto no_buffer;
+    *length = (size_t) size;
     buffer = calloc ( *length, sizeof(char) );
-    
-    if (!buffer) goto no_buffer;
-    fread(buffer, *length, sizeof(char), f);
-    
+    if ( !buffer ) goto no_buffer;
+
+    if ( fread ( buffer, sizeof(char), *length, f ) != *length ) {
+        free ( buffer );
+        buffer = NULL;
+    }
 /* When */ no_buffer:
-    fclose(f);
+    fclose ( f );
 
 /* When */ no_file:
     return buffer;
@@ -63,11 +69,15 @@ static char* readfile ( const char* path, int* length ) {
 
 shader_t srvReadShader ( window_t window, const char* path, enum ShaderType type ) {
     if (window >= WINDOW_MAX ) return 0;
-    int flen = 0;
+    size_t flen = 0;
     char* file = readfile( path, &flen );
     if (!file) return 0;
+    GLint gl_len = flen;
     GladGLContext* gl;
-    windowGetContext ( &gl, window );
+    if ( windowGetContext ( &gl, window ) == FAIL ) {
+        free ( file );
+        return 0;
+    }
     int stype;
     switch ( type ) {
     case SHADER_TYPE_VERTEX:
@@ -102,9 +112,11 @@ shader_t srvReadShader ( window_t window, const char* path, enum ShaderType type
     }
     
     shaders [idx] = gl->CreateShader ( stype );
-    if ( shaders [idx] == 0) return 0;
-
-    gl->ShaderSource ( shaders[idx], 1, (const GLchar* const*) &file, &flen );
+    if ( shaders [idx] == 0) {
+        free ( file );
+        return 0;
+    }
+    gl->ShaderSource ( shaders[idx], 1, (const GLchar* const*) &file, &gl_len );
     gl->CompileShader ( shaders[idx] );
     free(file);
     int status = GL_FALSE;

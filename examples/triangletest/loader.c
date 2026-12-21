@@ -35,7 +35,12 @@ static void onInit ( Payload* payload ) {
 
 	shader_t vs = srvReadShader ( data->window, "triangle.vertex.glsl", SHADER_TYPE_VERTEX );
 	shader_t fs = srvReadShader ( data->window, "triangle.fragment.glsl", SHADER_TYPE_FRAGMENT );
+
 	data->program = srvCreateProgramFrom ( data->window, 2, vs, fs );
+	if ( vs == 0 || fs == 0 || data->program == 0 ) {
+		survStopPlay ( );
+		return;
+	}
 	srvDestroyShader ( data->window, vs );
 	srvDestroyShader ( data->window, fs );
 

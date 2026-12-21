@@ -21,6 +21,7 @@ set(GLFW_LIBRARY_TYPE   "STATIC"    CACHE STRING    "" FORCE)
 add_subdirectory(deps/glad)
 add_subdirectory(deps/cglm)
 add_subdirectory(deps/glfw)
+add_subdirectory(deps/stb)
 
 project(surv LANGUAGES C VERSION 0.1.0)
 
@@ -32,6 +33,7 @@ add_library(render src/render/window.c
     src/render/renderobject.c
     src/render/shader.c
     src/render/shaderprogram.c
+    src/render/texture.c
 )
 if ( SURV_DEBUG )
     target_compile_definitions(render PRIVATE SHADER_DEBUG)
@@ -40,7 +42,7 @@ endif()
 
 target_compile_definitions(render PRIVATE ENGINE GLFW_INCLUDE_NONE RENDER)
 
-target_link_libraries(render PRIVATE surv_headers glfw gl)
+target_link_libraries(render PRIVATE surv_headers glfw gl stb::image)
 
 add_library(core src/core.c)
 target_compile_definitions(core PRIVATE ENGINE)

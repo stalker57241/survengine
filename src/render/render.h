@@ -15,7 +15,11 @@ void renderTerminate ( void );
 
 void renderPollEvents ( void );
 
+void renderFirstMouse ( window_t window );
+
 void renderKeyCallback ( GLFWwindow* window, int key, int scancode, int action, int mods );
+void renderMouseButtonCallback ( GLFWwindow* window, int button, int action, int mods );
+void renderCursorPosCallback ( GLFWwindow* window, double xpos, double ypos );
 
 int windowGetIndex ( window_t*, GLFWwindow* );
 

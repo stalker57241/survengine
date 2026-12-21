@@ -37,8 +37,4 @@ int srvWindowSetMouseMotionHandler ( window_t window, mousemotionhandlerfn fn );
 
 int srvWindowClear ( window_t window );
 
-/* TESTING */
-
-int srvWindowTest ( window_t window );
-
 #endif /* SURV_RENDER_WINDOW_H */

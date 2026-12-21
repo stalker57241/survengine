@@ -1,10 +1,16 @@
+#include <stdbool.h>
+
 #include "render.h"
+
 #include "GLFW/glfw3.h"
+
 #include "surv/common.h"
 #include "surv/render/input.h"
 #include "surv/render/window.h"
-#include "glad/gl.h"
 
+static double xposes[WINDOW_MAX] = { 0.0 };
+static double yposes[WINDOW_MAX] = { 0.0 };
+static unsigned int firstmouse[WINDOW_MAX] = { true };
 
 static enum SurvAction getAction ( int action ) {
     switch (action) {
@@ -30,7 +36,7 @@ static int getKey ( int key ) {
     case GLFW_KEY_ESCAPE:
         return SURV_KEY_ESCAPE;
     default:
-        if (key <= 127)
+        if (key >= 0 && key <= 127)
             return key;
     }
     return -1;
@@ -63,7 +69,7 @@ void renderKeyCallback ( GLFWwindow* window, int key, int scancode, int action, 
     if ( handler ) handler ( &event );
 }
 
-void renderMouseCallback ( GLFWwindow* window, int button, int action, int mods ) {
+void renderMouseButtonCallback ( GLFWwindow* window, int button, int action, int mods ) {
     enum SurvAction act = getAction ( action );
     int m = getMouse ( button );
     window_t win;
@@ -79,13 +85,38 @@ void renderMouseCallback ( GLFWwindow* window, int button, int action, int mods 
     if ( handler ) handler ( &event );
 
 }
-
+void renderCursorPosCallback ( GLFWwindow* window, double xpos, double ypos ) {
+    window_t win;
+    if ( windowGetIndex ( &win, window ) != OK ) return;
+    if ( firstmouse[win] == true ) {
+        xposes[win] = xpos;
+        yposes[win] = ypos;
+        firstmouse[win] = false;
+    }
+    double dx = xpos - xposes[win], dy = ypos - yposes[win];
+    xposes[win] = xpos;
+    yposes[win] = ypos;
+    
+    const InputEventMouseMotion event = {
+        .target = win,
+        .dx = dx,
+        .dy = dy,
+    };
+    mousemotionhandlerfn handler = windowGethandler ( win, INPUT_EVENT_MOUSE_MOTION );
+    if (handler) handler ( &event );
+}
 int renderInit ( void ) {
     if ( glfwInit ( ) != GLFW_TRUE ) return FAIL;
     return OK;
 }
+
+void renderFirstMouse ( window_t window ) {
+    if ( window >= WINDOW_MAX ) return;
+    firstmouse[window] = true;
+}
+
 void renderTerminate ( void ) {
-    glfwTerminate();
+    glfwTerminate ( );
 }
 
 void renderPollEvents ( void ) { 
