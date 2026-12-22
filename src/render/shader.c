@@ -67,7 +67,7 @@ static char* readfile ( const char* path, size_t* length ) {
     \retval shader idx when `OK`
 */
 
-shader_t srvReadShader ( window_t window, const char* path, enum ShaderType type ) {
+shader_t survReadShader ( window_t window, const char* path, enum ShaderType type ) {
     if (window >= WINDOW_MAX ) return 0;
     size_t flen = 0;
     char* file = readfile( path, &flen );
@@ -142,7 +142,7 @@ shader_t srvReadShader ( window_t window, const char* path, enum ShaderType type
     return 0;
 }
 
-void srvDestroyShader ( window_t window, shader_t shader ) {
+void survDestroyShader ( window_t window, shader_t shader ) {
     if ( window >= WINDOW_MAX || shader <= SHADER_MAX * window || shader > SHADER_MAX * ( window + 1 ) ) return;
     
     GladGLContext* gl;

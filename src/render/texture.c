@@ -54,7 +54,7 @@ static GLint getWrap ( enum TextureWrap wrap ) {
 	}
 } 
 
-int  srvSpawnTextureFromFile ( texture_t* texture, window_t window, const char* path, enum TextureFilter filter, enum TextureWrap wrap ) {
+int  survSpawnTextureFromFile ( texture_t* texture, window_t window, const char* path, enum TextureFilter filter, enum TextureWrap wrap ) {
 	if ( !texture || !path || window >= WINDOW_MAX ) return FAIL;
 	
 	GladGLContext* gl = NULL;
@@ -127,7 +127,7 @@ int  srvSpawnTextureFromFile ( texture_t* texture, window_t window, const char* 
 	*texture = idx + 1;
 	return OK;
 }
-void srvDropTexture ( window_t window, texture_t texture ) {
+void survDropTexture ( window_t window, texture_t texture ) {
 	if ( window >= WINDOW_MAX || texture <= TEXTURE_MAX * window || texture > TEXTURE_MAX * ( window + 1 ) ) return;
 
 	GladGLContext* gl = NULL;
@@ -140,7 +140,7 @@ void srvDropTexture ( window_t window, texture_t texture ) {
 	
 	gapcount[window] ++;
 }
-int  srvTextureBind ( window_t window, texture_t texture, unsigned int slot ) {
+int  survTextureBind ( window_t window, texture_t texture, unsigned int slot ) {
 	if ( window >= WINDOW_MAX ||
 		texture <= TEXTURE_MAX * window ||
 		texture > TEXTURE_MAX * ( window + 1 ) ||
@@ -158,11 +158,11 @@ int  srvTextureBind ( window_t window, texture_t texture, unsigned int slot ) {
 	return OK;
 }
 
-unsigned int srvTextureGetWidth ( texture_t texture ) {
+unsigned int survTextureGetWidth ( texture_t texture ) {
 	if (texture == 0 || texture > TEXTURE_MAX * WINDOW_MAX ) return 0;
 	return widths[texture - 1];
 }
-unsigned int srvTextureGetHeight ( texture_t texture ) {
+unsigned int survTextureGetHeight ( texture_t texture ) {
 	if (texture == 0 || texture > TEXTURE_MAX * WINDOW_MAX ) return 0;
 	return heights[texture - 1];
 }

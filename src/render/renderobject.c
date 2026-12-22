@@ -67,7 +67,7 @@ static GLenum getDrawMode ( enum DrawMode mode ) {
     }
 }
 
-int srvSpawnRenderObject ( renderobject_t* robject, window_t window ) {
+int survSpawnRenderObject ( renderobject_t* robject, window_t window ) {
     if ( !robject || window >= WINDOW_MAX ) return FAIL;
 
     GladGLContext* gl = NULL;
@@ -109,7 +109,7 @@ int srvSpawnRenderObject ( renderobject_t* robject, window_t window ) {
     *robject = idx + 1;
     return OK;
 }
-void srvDropRenderObject ( window_t window, renderobject_t robject ) {
+void survDropRenderObject ( window_t window, renderobject_t robject ) {
     if ( window >= WINDOW_MAX || robject <= RENDER_OBJECT_MAX * window || robject > RENDER_OBJECT_MAX * ( window + 1 ) ) return;
 
     GladGLContext* gl = NULL;
@@ -131,7 +131,7 @@ void srvDropRenderObject ( window_t window, renderobject_t robject ) {
 
     gapcount[window]++;
 }
-int srvRenderObjectSetData (
+int survRenderObjectSetData (
     window_t window,
     renderobject_t robject,
     const void* vertices,
@@ -205,22 +205,22 @@ int srvRenderObjectSetData (
 
     return OK;
 }
-unsigned int srvRenderObjectGetDrawMode ( renderobject_t robject ) {
+unsigned int survRenderObjectGetDrawMode ( renderobject_t robject ) {
     if ( robject == 0 || robject > RENDER_OBJECT_MAX * WINDOW_MAX ) return GL_TRIANGLES;
     return draw_modes[robject - 1];
 }
 
-unsigned int srvRenderObjectGetVertexCount ( renderobject_t robject ) {
+unsigned int survRenderObjectGetVertexCount ( renderobject_t robject ) {
     if ( robject == 0 || robject > RENDER_OBJECT_MAX * WINDOW_MAX ) return 0;
     return vertex_counts[robject - 1];
 }
 
-unsigned int srvRenderObjectGetIndexCount ( renderobject_t robject ) {
+unsigned int survRenderObjectGetIndexCount ( renderobject_t robject ) {
     if ( robject == 0 || robject > RENDER_OBJECT_MAX * WINDOW_MAX ) return 0;
     return index_counts[robject - 1];
 }
 
-int srvRenderObjectDraw (
+int survRenderObjectDraw (
     window_t window,
     renderobject_t robject,
     shaderprogram_t program
@@ -253,7 +253,7 @@ int srvRenderObjectDraw (
     return status;
 }
 
-int srvRenderObjectDrawRange (
+int survRenderObjectDrawRange (
     window_t window,
     renderobject_t robject,
     shaderprogram_t program,
@@ -298,6 +298,41 @@ int srvRenderObjectDrawRange (
     gl->BindVertexArray ( 0 );
     return status;
 }
+
+int srvRenderObjectDrawInstanced (
+    window_t window,
+    renderobject_t robject,
+    shaderprogram_t program,
+	unsigned int instancecount
+) {
+    if ( window >= WINDOW_MAX ||
+         robject <= RENDER_OBJECT_MAX * window ||
+         robject > RENDER_OBJECT_MAX * ( window + 1 ) ||
+         program <= SHADERPROGRAM_MAX * window ||
+         program > SHADERPROGRAM_MAX * ( window + 1 )
+    ) return FAIL;
+    
+    renderobject_t idx = robject - 1;
+    GLuint vao = vaos[idx];
+    GLuint prog_id = getProgramId ( program );
+
+    if ( vao == 0 || prog_id == 0 ) return FAIL;
+
+    GladGLContext* gl = NULL;
+    if ( windowGetContext ( &gl, window ) == FAIL ) return FAIL;
+
+    
+    spUseProgram ( window, program );
+    gl->BindVertexArray ( vao );
+    int status = OK;
+    if ( index_counts[idx] > 0 )        gl->DrawElementsInstanced ( draw_modes[idx], (GLsizei)index_counts[idx], GL_UNSIGNED_INT, NULL, instancecount );
+    else if ( vertex_counts[idx] > 0 )  gl->DrawArraysInstanced ( draw_modes[idx], 0, (GLsizei)vertex_counts[idx], instancecount );
+    else status = FAIL;
+
+    gl->BindVertexArray ( 0 );
+    return status;
+}
+
 /* ENGINE */
 
 unsigned int getRenderObjectVao ( renderobject_t robject ) {
