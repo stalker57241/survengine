@@ -37,6 +37,10 @@ typedef struct {
 } vertexattrib_t;
 
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 int survSpawnRenderObject ( renderobject_t*, window_t );
 void survDropRenderObject ( window_t, renderobject_t );
 

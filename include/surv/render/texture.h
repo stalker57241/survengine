@@ -18,6 +18,10 @@ enum TextureWrap {
     SURV_WRAP_CLAMP_TO_EDGE,
 };
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 int  survSpawnTextureFromFile ( texture_t* texture, window_t window, const char* path, enum TextureFilter filter, enum TextureWrap wrap );
 void survDropTexture          ( window_t window, texture_t texture );
 int  survTextureBind          ( window_t window, texture_t texture, unsigned int slot );

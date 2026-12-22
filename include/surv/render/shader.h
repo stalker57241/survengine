@@ -11,6 +11,15 @@ enum ShaderType {
 
 #define SHADER_MAX 1024
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 shader_t survReadShader ( window_t, const char*, enum ShaderType type );
 void survDestroyShader ( window_t, shader_t );
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif /* SURV_SHADER_H */
