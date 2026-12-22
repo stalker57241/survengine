@@ -46,7 +46,7 @@ target_link_libraries(render PRIVATE surv_headers glfw gl stb::image)
 
 add_library(core src/core.c)
 target_compile_definitions(core PRIVATE ENGINE)
-target_link_libraries(core PUBLIC surv_headers render cglm m)
+target_link_libraries(core PUBLIC surv_headers render cglm m PRIVATE glfw)
 
 add_library(${PROJECT_NAME} ALIAS core)
 
