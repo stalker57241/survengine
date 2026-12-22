@@ -5,6 +5,6 @@
 
 /* For internal methods of ssbo */
 
-unsigned int ssboGetIndex ( ssbo_t ssbo );
+unsigned int getSSBOReal ( ssbo_t ssbo );
 
 #endif /* SSBO_H */
