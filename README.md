@@ -13,7 +13,7 @@ Game engine for 2D/3D games on C, using GLFW+OpenGL+CGLM stack.
 - [x] Render system (Using [`GLAD`](https://gen.glad.sh))
     - [x] Basic triangle-by-triangle render
     - [x] Shader programs applying
-    - [ ] Mesh instancing support
+    - [x] Mesh instancing support
     - [ ] Vulkan support
 - [x] Texture loading (Using [`stb_image`](https://github.com/nothings/stb))
 - [x] Matrix processing (Using [`cglm`](https://github.com/recp/cglm))
