@@ -14,6 +14,7 @@ Game engine for 2D/3D games on C, using GLFW+OpenGL+CGLM stack.
     - [x] Basic triangle-by-triangle render
     - [x] Shader programs applying
     - [ ] Mesh instancing support
+    - [ ] Vulkan support
 - [x] Texture loading (Using [`stb_image`](https://github.com/nothings/stb))
 - [x] Matrix processing (Using [`cglm`](https://github.com/recp/cglm))
 - [ ] File management (Partially)
@@ -117,14 +118,21 @@ typedef struct {
 static GameState state;
 
 static void onInit ( Payload* pl ) {
+    /* Getting our payload (See main_scene::payload) */
     GameState* data = pl->ptr;
-    data->angle  = 0.0f;
+
+    /* Setup state */
+    data->angle = 0.0f;
     data->campos = (vec3s){{ 0.0f, 0.0f, 3.0f }};
 
     // Compilation and linkage of shader program
     shader_t vs = srvReadShader ( pl->rootwin, "triangle.vertex.glsl", SHADER_TYPE_VERTEX );
     shader_t fs = srvReadShader ( pl->rootwin, "triangle.fragment.glsl", SHADER_TYPE_FRAGMENT );
+
+    /* Make your shader program program from whatever you want shaders */
     data->program = srvCreateProgramFrom ( pl->rootwin, 2, vs, fs );
+    
+    /* Don't forget to cleanup your shaders */
     srvDestroyShader ( pl->rootwin, vs );
     srvDestroyShader ( pl->rootwin, fs );
 
@@ -141,7 +149,9 @@ static void onInit ( Payload* pl ) {
         { 0, 3, SURV_TYPE_FLOAT, false, offsetof ( Vertex, pos ) },
         { 1, 3, SURV_TYPE_FLOAT, false, offsetof ( Vertex, color ) },
     };
+    /* offsetof to get stride of attrib data in array buffer */
 
+    /* Make your own triangle */
     srvSpawnRenderObject ( &data->triangle, pl->rootwin );
     srvRenderObjectSetData (
         pl->rootwin, data->triangle,
@@ -173,6 +183,7 @@ static void onRender ( Payload* pl ) {
 
     srvWindowClear ( pl->rootwin );
 
+    /* Setting uniforms */
     spSetMat4 ( pl->rootwin, data->program, "u_Model",      (const float*)model.raw );
     spSetMat4 ( pl->rootwin, data->program, "u_View",       (const float*)view.raw );
     spSetMat4 ( pl->rootwin, data->program, "u_Projection", (const float*)proj.raw );
@@ -198,7 +209,8 @@ static const Scene main_scene = {
 };
 
 int preinit ( void ) {
-    /**/
+    /* Initializes user-defined systems, loads current scene, sets title */
+    survSetTitle ( "Example window" );
     survLoadScene ( &main_scene );
     return OK;
 }
