@@ -1,0 +1,22 @@
+# Build dirs
+build/
+out/
+cmake-build-*/
+# IDE folders
+.vs/
+.vscode/
+.idea/
+
+# Build output
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+
+# System files
+.DS_Store
+Thumbs.db
