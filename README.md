@@ -221,6 +221,12 @@ void postterminate ( void ) {
 }
 ```
 
+## Screenshots
+
+### [Triangle test](examples/triangletest/loader.c)
+
+![Screenshot0](docs/screenshot0.png)
+
 ## Links
 
 - [`triangle test` loader](examples/triangletest/loader.c)
