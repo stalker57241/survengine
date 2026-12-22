@@ -8,7 +8,7 @@
 #       include "surv/render/common.h"
 #       include "surv/render/input.h"
 #       include "surv/render/window.h"
-#       include <GLFW/glfw3.h>
+#       include "GLFW/glfw3.h"
 
 int renderInit ( void );
 void renderTerminate ( void );
