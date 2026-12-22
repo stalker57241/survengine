@@ -37,16 +37,16 @@ static void onInit ( Payload* payload ) {
 	data->pos = (vec3s){{ 0.0f, 0.0f, 0.0f }};
 	data->campos = (vec3s){{ 0.0f, 0.0f, 3.0f }};
 
-	shader_t vs = srvReadShader ( data->window, "triangle.vertex.glsl", SHADER_TYPE_VERTEX );
-	shader_t fs = srvReadShader ( data->window, "triangle.fragment.glsl", SHADER_TYPE_FRAGMENT );
+	shader_t vs = survReadShader ( data->window, "triangle.vertex.glsl", SHADER_TYPE_VERTEX );
+	shader_t fs = survReadShader ( data->window, "triangle.fragment.glsl", SHADER_TYPE_FRAGMENT );
 
-	data->program = srvCreateProgramFrom ( data->window, 2, vs, fs );
+	data->program = survCreateProgramFrom ( data->window, 2, vs, fs );
 	if ( vs == 0 || fs == 0 || data->program == 0 ) {
 		survStopPlay ( );
 		return;
 	}
-	srvDestroyShader ( data->window, vs );
-	srvDestroyShader ( data->window, fs );
+	survDestroyShader ( data->window, vs );
+	survDestroyShader ( data->window, fs );
 
 	static const Vertex vertices[] = {
 		{ { -0.5f, -0.5f, 0.0f }, {0.0f, 0.0f}, { 1.0f, 0.0f, 0.0f } },
@@ -60,8 +60,8 @@ static void onInit ( Payload* payload ) {
 		{ 2, 3, SURV_TYPE_FLOAT, false, offsetof ( Vertex, color )	},
 	};
 
-	srvSpawnRenderObject ( &data->triangle, data->window );
-	srvRenderObjectSetData ( 
+	survSpawnRenderObject ( &data->triangle, data->window );
+	survRenderObjectSetData ( 
 		data->window,
 		data->triangle,
 		vertices,
@@ -74,7 +74,7 @@ static void onInit ( Payload* payload ) {
 		SURV_DRAW_TRIANGLES,
 		SURV_USAGE_STATIC_DRAW
 	);
-	srvSpawnTextureFromFile(
+	survSpawnTextureFromFile(
 		&data->texture, data->window, "testpic.png",
 		SURV_FILTER_NEAREST,
 		SURV_WRAP_REPEAT
@@ -84,7 +84,7 @@ static void onInit ( Payload* payload ) {
 static void onUpdate ( Payload* payload ) {
 	TriangleSceneData* data = (TriangleSceneData*)payload->ptr;
 
-	if ( srvWindowShouldClose ( data->window ) ) {
+	if ( survWindowShouldClose ( data->window ) ) {
 		survStopPlay ( );
 		return;
 	}
@@ -108,22 +108,22 @@ static void onRender ( Payload* payload ) {
 		(vec3s){{ 0.0f, 1.0f, 0.0f }}
 	);
 	mat4s proj = glms_perspective ( glm_rad ( 60.0f ), (float)DEFAULT_WIDTH / (float)DEFAULT_HEIGHT, 0.1f, 100.0f );
-	srvTextureBind ( data->window, data->texture, 0 );
+	survTextureBind ( data->window, data->texture, 0 );
 	spSetInt  ( data->window, data->program, "u_Texture", 0 );
 	spSetMat4 ( data->window, data->program, "u_Model",      (const float*)model.raw );
 	spSetMat4 ( data->window, data->program, "u_View",       (const float*)view.raw );
 	spSetMat4 ( data->window, data->program, "u_Projection", (const float*)proj.raw );
 
 
-	srvRenderObjectDraw ( data->window, data->triangle, data->program );
+	survRenderObjectDraw ( data->window, data->triangle, data->program );
 }
 
 static void onTerminate ( Payload* payload ) {
 	TriangleSceneData* data = (TriangleSceneData*)payload->ptr;
 
-	srvDropRenderObject ( data->window, data->triangle );
-	srvDestroyProgram ( data->window, data->program );
-	srvDestroyWindow ( data->window );
+	survDropRenderObject ( data->window, data->triangle );
+	survDestroyProgram ( data->window, data->program );
+	survDestroyWindow ( data->window );
 }
 
 static const Scene game = {

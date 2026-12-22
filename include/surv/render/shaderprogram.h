@@ -6,8 +6,8 @@ typedef unsigned int shaderprogram_t;
 
 #define SHADERPROGRAM_MAX 1024
 
-shaderprogram_t srvCreateProgramFrom ( window_t, unsigned int shadercount, ... );
-void srvDestroyProgram ( window_t, shaderprogram_t );
+shaderprogram_t survCreateProgramFrom ( window_t, unsigned int shadercount, ... );
+void survDestroyProgram ( window_t, shaderprogram_t );
 
 // Scalars
 void spSetInt   ( window_t window, shaderprogram_t program, const char* name, int value );

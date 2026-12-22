@@ -58,7 +58,7 @@ static int preinitWindow ( GLFWwindow* realwindow, struct Window* window ) {
 
     return OK;
 }
-int srvWindowSpawn ( window_t* window, const char* name ) {
+int survWindowSpawn ( window_t* window, const char* name ) {
     if ( !window || last_window >= WINDOW_MAX ) return FAIL;
     GLFWwindow* win = spawnWindow ( name, DEFAULT_WIDTH, DEFAULT_HEIGHT, 0, 0 );
     if ( !win ) return FAIL;
@@ -70,7 +70,7 @@ int srvWindowSpawn ( window_t* window, const char* name ) {
     *window = last_window++;
     return OK;
 }
-int srvWindowSpawnV ( window_t* window, const char* name, Vector2 size ) {
+int survWindowSpawnV ( window_t* window, const char* name, Vector2 size ) {
     if ( !window || last_window >= WINDOW_MAX ) return FAIL;
     GLFWwindow* win = spawnWindow(name, size.x, size.y, 0, 0);
     if ( !win ) return FAIL;
@@ -84,7 +84,7 @@ int srvWindowSpawnV ( window_t* window, const char* name, Vector2 size ) {
     return OK;
 }
 
-int srvWindowSpawnR ( window_t* window, const char* name, Rect2 rect ) {
+int survWindowSpawnR ( window_t* window, const char* name, Rect2 rect ) {
     if ( !window || last_window >= WINDOW_MAX ) return FAIL;
     GLFWwindow* win = spawnWindow(name, rect.size.x, rect.size.y, rect.start.x, rect.start.y);
     if ( !win ) return FAIL;
@@ -98,7 +98,7 @@ int srvWindowSpawnR ( window_t* window, const char* name, Rect2 rect ) {
     return OK;
 }
 
-int srvDestroyWindow ( window_t window ) {
+int survDestroyWindow ( window_t window ) {
     if ( window >= last_window ) return FAIL;
 
     windows[window].context.Disable ( GL_DEPTH_TEST );
@@ -115,43 +115,43 @@ int srvDestroyWindow ( window_t window ) {
     \retval `true` when should close
     \retval `false` when shouldn't
 */
-int srvWindowShouldClose ( window_t window ) {
+int survWindowShouldClose ( window_t window ) {
     if (window > last_window) return false;
 
     return glfwWindowShouldClose( windows[window].window );
 }
-int srvWindowSwapBuffers ( window_t window ) {
+int survWindowSwapBuffers ( window_t window ) {
     if (window > last_window || windows[window].window == NULL) return FAIL;
     glfwSwapBuffers(windows[window].window);
     return OK;
 }
 
-int srvWindowMakeCurrent ( window_t window ) {
+int survWindowMakeCurrent ( window_t window ) {
     if (window > last_window || windows[window].window == NULL) return FAIL;
     glfwMakeContextCurrent( windows[window].window );
 
     return OK;
 }
 
-int srvWindowSetKeyHandler ( window_t window, keyhandlerfn fn ) {
+int survWindowSetKeyHandler ( window_t window, keyhandlerfn fn ) {
     if (window > last_window || windows[window].window == NULL) return FAIL;
     windows[window].handlers[INPUT_EVENT_KEY] = fn;
     return OK;
 }
 
-int srvWindowSetMouseButtonHandler ( window_t window, mousebuttonhandlerfn fn ) {
+int survWindowSetMouseButtonHandler ( window_t window, mousebuttonhandlerfn fn ) {
     if (window > last_window || windows[window].window == NULL) return FAIL;
     windows[window].handlers[INPUT_EVENT_MOUSE_BUTTON] = fn;
     return OK;
 }
 
-int srvWindowSetMouseMotionHandler ( window_t window, mousemotionhandlerfn fn ) {
+int survWindowSetMouseMotionHandler ( window_t window, mousemotionhandlerfn fn ) {
     if (window > last_window || windows[window].window == NULL) return FAIL;
     windows[window].handlers[INPUT_EVENT_MOUSE_MOTION] = fn;
     return OK;
 }
 
-int srvWindowClear ( window_t window ) {
+int survWindowClear ( window_t window ) {
     if (window > last_window || windows[window].window == NULL) return FAIL;
     windows[window].context.Clear ( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
     return OK;

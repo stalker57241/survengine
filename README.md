@@ -118,15 +118,15 @@ static void onInit ( Payload* pl ) {
     data->campos = (vec3s){{ 0.0f, 0.0f, 3.0f }};
 
     // Compilation and linkage of shader program
-    shader_t vs = srvReadShader ( pl->rootwin, "triangle.vertex.glsl", SHADER_TYPE_VERTEX );
-    shader_t fs = srvReadShader ( pl->rootwin, "triangle.fragment.glsl", SHADER_TYPE_FRAGMENT );
+    shader_t vs = survReadShader ( pl->rootwin, "triangle.vertex.glsl", SHADER_TYPE_VERTEX );
+    shader_t fs = survReadShader ( pl->rootwin, "triangle.fragment.glsl", SHADER_TYPE_FRAGMENT );
 
     /* Make your shader program program from whatever you want shaders */
-    data->program = srvCreateProgramFrom ( pl->rootwin, 2, vs, fs );
+    data->program = survCreateProgramFrom ( pl->rootwin, 2, vs, fs );
     
     /* Don't forget to cleanup your shaders */
-    srvDestroyShader ( pl->rootwin, vs );
-    srvDestroyShader ( pl->rootwin, fs );
+    survDestroyShader ( pl->rootwin, vs );
+    survDestroyShader ( pl->rootwin, fs );
 
     // Define your own 
     static const Vertex vertices[] = {
@@ -144,8 +144,8 @@ static void onInit ( Payload* pl ) {
     /* offsetof to get stride of attrib data in array buffer */
 
     /* Make your own triangle */
-    srvSpawnRenderObject ( &data->triangle, pl->rootwin );
-    srvRenderObjectSetData (
+    survSpawnRenderObject ( &data->triangle, pl->rootwin );
+    survRenderObjectSetData (
         pl->rootwin, data->triangle,
         vertices, sizeof ( Vertex ), 3,
         NULL, 0,
@@ -157,7 +157,7 @@ static void onInit ( Payload* pl ) {
 static void onUpdate ( Payload* pl ) {
     GameState* data = pl->ptr;
 
-    if ( srvWindowShouldClose ( pl->rootwin ) ) {
+    if ( survWindowShouldClose ( pl->rootwin ) ) {
         survStopPlay ( );
         return;
     }
@@ -173,23 +173,23 @@ static void onRender ( Payload* pl ) {
     mat4s view  = glms_lookat ( data->campos, (vec3s){{ 0.0f, 0.0f, 0.0f }}, (vec3s){{ 0.0f, 1.0f, 0.0f }} );
     mat4s proj  = glms_perspective ( glm_rad ( 60.0f ), (float)DEFAULT_WIDTH / (float)DEFAULT_HEIGHT, 0.1f, 100.0f );
 
-    srvWindowClear ( pl->rootwin );
+    survWindowClear ( pl->rootwin );
 
     /* Setting uniforms */
     spSetMat4 ( pl->rootwin, data->program, "u_Model",      (const float*)model.raw );
     spSetMat4 ( pl->rootwin, data->program, "u_View",       (const float*)view.raw );
     spSetMat4 ( pl->rootwin, data->program, "u_Projection", (const float*)proj.raw );
 
-    srvRenderObjectDraw ( pl->rootwin, data->triangle, data->program );
-    srvWindowSwapBuffers ( pl->rootwin );
+    survRenderObjectDraw ( pl->rootwin, data->triangle, data->program );
+    survWindowSwapBuffers ( pl->rootwin );
 }
 
 static void onTerminate ( Payload* pl ) {
     GameState* data = pl->ptr;
 
-    srvDropRenderObject ( pl->rootwin, data->triangle );
-    srvDestroyProgram ( pl->rootwin, data->program );
-    srvDestroyWindow ( pl->rootwin );
+    survDropRenderObject ( pl->rootwin, data->triangle );
+    survDestroyProgram ( pl->rootwin, data->program );
+    survDestroyWindow ( pl->rootwin );
 }
 
 static const Scene main_scene = {

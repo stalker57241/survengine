@@ -34,7 +34,7 @@ static shaderprogram_t program_last[WINDOW_MAX] = {
 static shaderprogram_t gapcount[WINDOW_MAX] = { 0 };
 static shaderprogram_t activeprograms[WINDOW_MAX] = { 0 };
 
-shaderprogram_t srvCreateProgramFrom ( window_t window, unsigned int shadercount, ... ) {
+shaderprogram_t survCreateProgramFrom ( window_t window, unsigned int shadercount, ... ) {
 	if ( window >= WINDOW_MAX || shadercount == 0 ) return 0;
 	
 	GladGLContext* gl = NULL;
@@ -121,7 +121,7 @@ shaderprogram_t srvCreateProgramFrom ( window_t window, unsigned int shadercount
 	programs[idx] = 0;
 	return 0;
 }
-void srvDestroyProgram ( window_t window, shaderprogram_t program ) {
+void survDestroyProgram ( window_t window, shaderprogram_t program ) {
 	if ( window >= WINDOW_MAX || program <= SHADERPROGRAM_MAX * window || program > SHADERPROGRAM_MAX * ( window + 1 ) ) return;
 
 	GladGLContext* gl = NULL;
