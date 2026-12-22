@@ -39,6 +39,7 @@ add_library(render src/render/window.c
     src/render/shader.c
     src/render/shaderprogram.c
     src/render/texture.c
+    src/render/util.c
 )
 if ( SURV_DEBUG )
     target_compile_definitions(render PRIVATE SHADER_DEBUG)

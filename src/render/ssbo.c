@@ -4,15 +4,20 @@
 /* Local */
 #include "surv/render/common.h"
 #include "ssbo.h"
+#include "util.h"
+#include "render.h"
 
 /* Libraries */
 #include "glad/gl.h"
 
+#include "surv/common.h"
 #include "surv/render/window.h"
+#include "surv/render/renderobject.h"
 #include "surv/render/ssbo.h"
 
 
 static GLuint ssbos[SSBO_MAX * WINDOW_MAX] = { 0 };
+static size_t ssbo_sizes[SSBO_MAX * WINDOW_MAX] = { 0 };
 static unsigned int gapcount[WINDOW_MAX] = { 0 };
 static unsigned int ssbo_last[WINDOW_MAX] = {
     SSBO_MAX * 0,
@@ -80,6 +85,84 @@ void survDropSSBO ( window_t window, ssbo_t ssbo ) {
     
     ssbo_sizes[ssbo - 1] = 0;
     gapcount[window] ++;
+}
+
+int survSSBOSetData(
+    window_t window,
+    ssbo_t ssbo,
+    size_t size,
+    const void* data,
+    enum Usage usage
+) {
+    if (window >= WINDOW_MAX ||
+        ssbo <= SSBO_MAX * window ||
+        ssbo > SSBO_MAX * ( window + 1 )
+    ) return FAIL;
+    
+    GladGLContext* gl = NULL;
+    if ( windowGetContext(&gl, window ) == FAIL ) return FAIL;
+    
+    if ( data == NULL || size == 0 ) return FAIL;
+
+    ssbo_t idx = ssbo - 1;
+    if ( ssbos[idx] == 0 ) return FAIL;
+
+    gl->BindBuffer ( GL_SHADER_STORAGE_BUFFER, ssbos[idx] );
+    gl->BufferData ( GL_SHADER_STORAGE_BUFFER, size, data, getUsage( usage ) );
+    gl->BindBuffer ( GL_SHADER_STORAGE_BUFFER, 0 );
+
+    ssbo_sizes[idx] = size;
+
+    return OK;
+}
+
+int survSSBOSetSubData (
+    window_t window,
+    ssbo_t ssbo,
+    size_t offset,
+    size_t size,
+    const void* data
+) {
+    if (window >= WINDOW_MAX ||
+        ssbo <= SSBO_MAX * window ||
+        ssbo > SSBO_MAX * ( window + 1 ) ||
+        data == NULL ||
+        size == 0
+    ) return FAIL;
+
+    ssbo_t idx = ssbo - 1;
+    if ( ssbos[idx] == 0 ) return FAIL;
+    if ( offset > ssbo_sizes[idx] || size > ssbo_sizes[idx] - offset ) return FAIL;
+
+    GladGLContext* gl = NULL;
+    if ( windowGetContext ( &gl, window ) == FAIL ) return FAIL;
+
+    gl->BindBuffer ( GL_SHADER_STORAGE_BUFFER, ssbos[idx] );
+    gl->BufferSubData ( GL_SHADER_STORAGE_BUFFER, offset, size, data );
+    gl->BindBuffer ( GL_SHADER_STORAGE_BUFFER, 0 );
+    
+    return OK;
+}
+
+int survSSBOBind(
+    window_t window,
+    ssbo_t ssbo,
+    unsigned int slot
+) {
+    if (window >= WINDOW_MAX ||
+        ssbo <= SSBO_MAX * window ||
+        ssbo > SSBO_MAX * ( window + 1 )
+    ) return FAIL;
+    
+    GladGLContext* gl = NULL;
+    if ( windowGetContext(&gl, window ) == FAIL ) return FAIL;
+    
+    ssbo_t idx = ssbo - 1;
+    if ( ssbos[idx] == 0 ) return FAIL;
+    
+    gl->BindBufferBase ( GL_SHADER_STORAGE_BUFFER, slot, ssbos[idx] );
+    
+    return OK;
 }
 
 /* ENGINE */

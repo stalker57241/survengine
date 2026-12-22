@@ -1,6 +1,7 @@
 #include <stddef.h>
 #include <stdbool.h>
 
+#include "util.h"
 #include "render.h"
 #include "renderobject.h"
 #include "shaderprogram.h"
@@ -38,22 +39,6 @@ static unsigned int robj_last[WINDOW_MAX] = {
     RENDER_OBJECT_MAX * 15,
 };
 static unsigned int gapcount[WINDOW_MAX] = { 0 };
-
-static unsigned int getUsage ( enum Usage usage ) {
-    switch ( usage ) {
-    default:
-    case SURV_USAGE_STATIC_DRAW:    return GL_STATIC_DRAW;
-    case SURV_USAGE_DYNAMIC_DRAW:   return GL_DYNAMIC_DRAW;
-    }
-}
-static unsigned int getType ( enum Type type ) {
-    switch (type)
-    {
-    default:
-    case SURV_TYPE_FLOAT: return GL_FLOAT;
-    
-    }
-}
 
 static GLenum getDrawMode ( enum DrawMode mode ) {
     switch ( mode ) {
