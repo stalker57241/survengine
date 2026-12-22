@@ -49,13 +49,13 @@ static void applyScene ( void ) {
     if ( state.nextScene->init ) state.nextScene->init ( &state.payload );
 }
 
-int main ( int argc, const char* argv[argc] ) {
+int main ( int argc, const char* argv[] ) {
     if ( renderInit ( ) != OK ) {
         printf ( "Failed to init render\n");
         return -1;
     }
     state.status = preinit ( );
-    if ( srvWindowSpawn ( &state.payload.rootwin, state.title) != OK ) {
+    if ( survWindowSpawn ( &state.payload.rootwin, state.title) != OK ) {
 		return FAIL;
 	}
     if (state.status != 0) {
@@ -80,15 +80,15 @@ int main ( int argc, const char* argv[argc] ) {
         
         if ( state.supdate ) state.supdate ( &state.payload );
         
-        srvWindowClear( state.payload.rootwin );
+        survWindowClear( state.payload.rootwin );
         if ( state.srender ) state.srender ( &state.payload );
-        srvWindowSwapBuffers( state.payload.rootwin );
+        survWindowSwapBuffers( state.payload.rootwin );
         renderPollEvents ( );
     }
     
     if ( state.sterm ) state.sterm ( &state.payload );
     postterminate();
-    srvDestroyWindow( state.payload.rootwin );
+    survDestroyWindow( state.payload.rootwin );
     renderTerminate ( );
     return state.status;
 }

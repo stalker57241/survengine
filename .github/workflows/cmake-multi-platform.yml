@@ -1,0 +1,160 @@
+name: CMake on multiple platforms
+
+on:
+  push:
+    branches: [ "root" ]
+  pull_request:
+    branches: [ "root" ]
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+
+      # Set up a matrix to run the following 3 configurations:
+      # 1. <Windows, Release, latest MSVC compiler toolchain on the default runner image, default generator>
+      # 2. <Linux, Release, latest GCC compiler toolchain on the default runner image, default generator>
+      # 3. <Linux, Release, latest Clang compiler toolchain on the default runner image, default generator>
+      matrix:
+        include:
+          - os: windows-latest
+            build_type: Release
+            c_compiler: cl
+          - os: ubuntu-latest
+            build_type: Release
+            c_compiler: gcc
+          - os: ubuntu-latest
+            build_type: Release
+            c_compiler: clang
+    steps:
+    - name: Checkout repository with submodules
+      uses: actions/checkout@v4
+      with:
+        submodules: recursive
+
+    - name: Install Linux dependencies (X11/Wayland for GLFW)
+      if: matrix.os == 'ubuntu-latest'
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y xorg-dev libwayland-dev libxkbcommon-dev
+
+    - name: Set reusable strings
+      id: strings
+      shell: bash
+      run: |
+        echo "build-output-dir=${{ github.workspace }}/build" >> "$GITHUB_OUTPUT"
+
+    - name: Configure CMake
+      run: >
+        cmake -B ${{ steps.strings.outputs.build-output-dir }}
+        -DCMAKE_C_COMPILER=${{ matrix.c_compiler }}
+        -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+        -DSURV_BUILD_EXAMPLES=ON
+        -S ${{ github.workspace }}
+
+    - name: Build
+      run: cmake --build ${{ steps.strings.outputs.build-output-dir }} --config ${{ matrix.build_type }} --parallel
+
+    - name: Test
+      working-directory: ${{ steps.strings.outputs.build-output-dir }}
+      run: ctest --build-config ${{ matrix.build_type }} --no-tests=ignore --output-on-failure
+
+  submit-dependencies:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/root'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+    - name: Checkout repository with submodules
+      uses: actions/checkout@v4
+      with:
+        submodules: recursive
+
+    - name: Submit submodules to GitHub Dependency Graph
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        python3 - << 'EOF'
+        import json, os, re, subprocess, datetime, urllib.request
+
+        repo = os.environ["GITHUB_REPOSITORY"]
+        sha = os.environ["GITHUB_SHA"]
+        ref = os.environ["GITHUB_REF"]
+
+        urls_raw = subprocess.check_output(
+            ["git", "config", "--file", ".gitmodules", "--get-regexp", "url"],
+            text=True
+        )
+        path_to_url = {}
+        for line in urls_raw.strip().splitlines():
+            key, url = line.split(None, 1)
+        
+            sub_name = key[len("submodule."):-len(".url")]
+            sub_path = subprocess.check_output(
+                ["git", "config", "--file", ".gitmodules", f"submodule.{sub_name}.path"],
+                text=True
+            ).strip()
+            path_to_url[sub_path] = url.strip()
+
+        status_raw = subprocess.check_output(["git", "submodule", "status", "--recursive"], text=True)
+        resolved = {}
+
+        for line in status_raw.strip().splitlines():
+            parts = line.strip().lstrip("+-U ").split()
+            if len(parts) >= 2:
+                sub_sha, sub_path = parts[0], parts[1]
+                url = path_to_url.get(sub_path, "")
+                m = re.search(r"github\.com[:/]([^/]+)/([^/.]+)", url)
+                if m:
+                    owner, name = m.group(1), m.group(2)
+                    purl = f"pkg:github/{owner}/{name}@{sub_sha}"
+                else:
+                    name = os.path.basename(sub_path)
+                    purl = f"pkg:generic/{name}@{sub_sha}"
+
+                resolved[purl] = {
+                    "package_url": purl,
+                    "relationship": "direct",
+                    "scope": "runtime"
+                }
+
+        payload = {
+            "version": 0,
+            "job": {
+                "id": os.environ["GITHUB_RUN_ID"],
+                "correlator": "git-submodules-submitter"
+            },
+            "sha": sha,
+            "ref": ref,
+            "detector": {
+                "name": "git-submodules-detector",
+                "version": "1.0.0",
+                "url": f"https://github.com/{repo}"
+            },
+            "scanned": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "manifests": {
+                ".gitmodules": {
+                    "name": ".gitmodules",
+                    "file": { "source_location": ".gitmodules" },
+                    "resolved": resolved
+                }
+            }
+        }
+
+        req = urllib.request.Request(
+            f"https://api.github.com/repos/{repo}/dependency-graph/snapshots",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                "Accept": "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28"
+            },
+            method="POST"
+        )
+        with urllib.request.urlopen(req) as resp:
+            print("Dependency Graph API response:", resp.status, resp.read().decode())
+        EOF
