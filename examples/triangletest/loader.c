@@ -116,10 +116,10 @@ static void onRender ( Payload* payload ) {
 	);
 	mat4s proj = glms_perspective ( glm_rad ( 60.0f ), (float)DEFAULT_WIDTH / (float)DEFAULT_HEIGHT, 0.1f, 100.0f );
 	survTextureBind ( data->window, data->texture, 0 );
-	spSetInt  ( data->window, data->program, "u_Texture", 0 );
-	spSetMat4 ( data->window, data->program, "u_Model",      (const float*)model.raw );
-	spSetMat4 ( data->window, data->program, "u_View",       (const float*)view.raw );
-	spSetMat4 ( data->window, data->program, "u_Projection", (const float*)proj.raw );
+	survSpSetInt  ( data->window, data->program, "u_Texture", 0 );
+	survSpSetMat4 ( data->window, data->program, "u_Model",      (const float*)model.raw );
+	survSpSetMat4 ( data->window, data->program, "u_View",       (const float*)view.raw );
+	survSpSetMat4 ( data->window, data->program, "u_Projection", (const float*)proj.raw );
 
 
 	survRenderObjectDraw ( data->window, data->triangle, data->program );
