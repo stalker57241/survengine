@@ -2,7 +2,7 @@
 
 [![CMake on multiple platforms](https://github.com/stalker57241/survengine/actions/workflows/cmake-multi-platform.yml/badge.svg?branch=root)](https://github.com/stalker57241/survengine/actions/workflows/cmake-multi-platform.yml)
 [![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
-[![Done | 10 / 17](https://img.shields.io/badge/Done-10%2F17-green)](#engine-progress)
+[![Done | 11 / 27](https://img.shields.io/badge/Done-10%2F17-green)](#engine-progress)
 
 Game engine for 2D/3D games on C, using GLFW+OpenGL+CGLM stack.
 
@@ -13,7 +13,7 @@ Game engine for 2D/3D games on C, using GLFW+OpenGL+CGLM stack.
 - [x] Render system (Using [`GLAD`](https://gen.glad.sh))
     - [x] Basic triangle-by-triangle render
     - [x] Shader programs applying
-    - [ ] Mesh instancing support
+    - [x] Mesh instancing support
     - [ ] Vulkan support
 - [x] Texture loading (Using [`stb_image`](https://github.com/nothings/stb))
 - [x] Matrix processing (Using [`cglm`](https://github.com/recp/cglm))
