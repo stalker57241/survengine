@@ -9,8 +9,8 @@ Game engine for 2D/3D games on C, using GLFW+OpenGL+CGLM stack.
 # Engine progress
 
 - [x] Mainloop processing
-- [x] Window management (Using [`GLFW`](https://github,com/glfw/glfw))
-- [x] Render system (Using [`GLAD`](https://gen.glad.sh)
+- [x] Window management (Using [`GLFW`](https://github.com/glfw/glfw))
+- [x] Render system (Using [`GLAD`](https://gen.glad.sh))
     - [x] Basic triangle-by-triangle render
     - [x] Shader programs applying
     - [ ] Mesh instancing support
