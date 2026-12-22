@@ -29,15 +29,15 @@ To work with this repository properly, you'll need:
    ```
 3. `GLFW dependencies` (X11/Wayland headers for Linux):
 
-   **Arch-based**
-   ```bash
-   sudo pacman -S libx11 libxrandr libxinerama libxcursor libxi
-   ```
+  **Arch-based**
+  ```bash
+  sudo pacman -S libx11 libxrandr libxinerama libxcursor libxi
+  ```
 
-   **Debian-based**
-   ```bash
-   sudo apt-get install xorg-dev
-   ```
+  **Debian-based**
+  ```bash
+  sudo apt-get install xorg-dev
+  ```
 
 # 1. Environment setup and build
 
