@@ -140,3 +140,5 @@ int preinit ( void ) {
 	survLoadScene ( &game );
 	return OK;
 }
+
+void postterminate ( void ) { /* PLACEHOLDER */ }
