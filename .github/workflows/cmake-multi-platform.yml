@@ -18,27 +18,16 @@ jobs:
       # 2. <Linux, Release, latest GCC compiler toolchain on the default runner image, default generator>
       # 3. <Linux, Release, latest Clang compiler toolchain on the default runner image, default generator>
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        build_type: [Release]
-        c_compiler: [gcc, clang, cl]
         include:
           - os: windows-latest
+            build_type: Release
             c_compiler: cl
-            cpp_compiler: cl
           - os: ubuntu-latest
+            build_type: Release
             c_compiler: gcc
-            cpp_compiler: g++
           - os: ubuntu-latest
+            build_type: Release
             c_compiler: clang
-            cpp_compiler: clang++
-        exclude:
-          - os: windows-latest
-            c_compiler: gcc
-          - os: windows-latest
-            c_compiler: clang
-          - os: ubuntu-latest
-            c_compiler: cl
-
     steps:
     - name: Checkout repository with submodules
       uses: actions/checkout@v4
@@ -71,3 +60,101 @@ jobs:
     - name: Test
       working-directory: ${{ steps.strings.outputs.build-output-dir }}
       run: ctest --build-config ${{ matrix.build_type }} --no-tests=ignore --output-on-failure
+
+  submit-dependencies:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/root'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+    - name: Checkout repository with submodules
+      uses: actions/checkout@v4
+      with:
+        submodules: recursive
+
+    - name: Submit submodules to GitHub Dependency Graph
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        python3 - << 'EOF'
+        import json, os, re, subprocess, datetime, urllib.request
+
+        repo = os.environ["GITHUB_REPOSITORY"]
+        sha = os.environ["GITHUB_SHA"]
+        ref = os.environ["GITHUB_REF"]
+
+        urls_raw = subprocess.check_output(
+            ["git", "config", "--file", ".gitmodules", "--get-regexp", "url"],
+            text=True
+        )
+        path_to_url = {}
+        for line in urls_raw.strip().splitlines():
+            key, url = line.split(None, 1)
+        
+            sub_name = key[len("submodule."):-len(".url")]
+            sub_path = subprocess.check_output(
+                ["git", "config", "--file", ".gitmodules", f"submodule.{sub_name}.path"],
+                text=True
+            ).strip()
+            path_to_url[sub_path] = url.strip()
+
+        status_raw = subprocess.check_output(["git", "submodule", "status", "--recursive"], text=True)
+        resolved = {}
+
+        for line in status_raw.strip().splitlines():
+            parts = line.strip().lstrip("+-U ").split()
+            if len(parts) >= 2:
+                sub_sha, sub_path = parts[0], parts[1]
+                url = path_to_url.get(sub_path, "")
+                m = re.search(r"github\.com[:/]([^/]+)/([^/.]+)", url)
+                if m:
+                    owner, name = m.group(1), m.group(2)
+                    purl = f"pkg:github/{owner}/{name}@{sub_sha}"
+                else:
+                    name = os.path.basename(sub_path)
+                    purl = f"pkg:generic/{name}@{sub_sha}"
+
+                resolved[purl] = {
+                    "package_url": purl,
+                    "relationship": "direct",
+                    "scope": "runtime"
+                }
+
+        payload = {
+            "version": 0,
+            "job": {
+                "id": os.environ["GITHUB_RUN_ID"],
+                "correlator": "git-submodules-submitter"
+            },
+            "sha": sha,
+            "ref": ref,
+            "detector": {
+                "name": "git-submodules-detector",
+                "version": "1.0.0",
+                "url": f"https://github.com/{repo}"
+            },
+            "scanned": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "manifests": {
+                ".gitmodules": {
+                    "name": ".gitmodules",
+                    "file": { "source_location": ".gitmodules" },
+                    "resolved": resolved
+                }
+            }
+        }
+
+        req = urllib.request.Request(
+            f"https://api.github.com/repos/{repo}/dependency-graph/snapshots",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                "Accept": "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28"
+            },
+            method="POST"
+        )
+        with urllib.request.urlopen(req) as resp:
+            print("Dependency Graph API response:", resp.status, resp.read().decode())
+        EOF
