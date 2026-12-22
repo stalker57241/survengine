@@ -1,12 +1,16 @@
 # Surv Engine
 
+[![CMake on multiple platforms](https://github.com/stalker57241/survengine/actions/workflows/cmake-multi-platform.yml/badge.svg?branch=root)](https://github.com/stalker57241/survengine/actions/workflows/cmake-multi-platform.yml)
+[![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
+[![Done | 10 / 17](https://img.shields.io/badge/Done-10%2F17-green)](#engine-progress)
+
 Game engine for 2D/3D games on C, using GLFW+OpenGL+CGLM stack.
 
 # Engine progress
 
 - [x] Mainloop processing
-- [x] Window management (Using [`GLFW`](https://github,com/glfw/glfw))
-- [x] Render system (Using [`GLAD`](https://gen.glad.sh)
+- [x] Window management (Using [`GLFW`](https://github.com/glfw/glfw))
+- [x] Render system (Using [`GLAD`](https://gen.glad.sh))
     - [x] Basic triangle-by-triangle render
     - [x] Shader programs applying
     - [ ] Mesh instancing support
