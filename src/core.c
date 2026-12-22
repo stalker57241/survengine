@@ -89,7 +89,7 @@ int main ( int argc, const char* argv[] ) {
     
     if ( state.sterm ) state.sterm ( &state.payload );
     postterminate();
-    srvDestroyWindow( state.payload.rootwin );
+    survDestroyWindow( state.payload.rootwin );
     renderTerminate ( );
     return state.status;
 }

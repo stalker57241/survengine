@@ -37,14 +37,11 @@ typedef struct {
 } vertexattrib_t;
 
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 int survSpawnRenderObject ( renderobject_t*, window_t );
 void survDropRenderObject ( window_t, renderobject_t );
 
 // Load vertices to VBO and configure VAO
+int survRenderObjectSetData (
 int survRenderObjectSetData (
     window_t,
     renderobject_t,
@@ -60,16 +57,18 @@ int survRenderObjectSetData (
 );
 int survRenderObjectBind ( window_t window, renderobject_t robject, unsigned int slot );
 
-unsigned int srvRenderObjectGetIndexCount ( renderobject_t robject );
-unsigned int srvRenderObjectGetVertexCount ( renderobject_t robject );
-unsigned int srvRenderObjectGetDrawMode ( renderobject_t robject );
+unsigned int survRenderObjectGetIndexCount ( renderobject_t robject );
+unsigned int survRenderObjectGetVertexCount ( renderobject_t robject );
+unsigned int survRenderObjectGetDrawMode ( renderobject_t robject );
 
+int survRenderObjectDraw (
 int survRenderObjectDraw (
     window_t window,
     renderobject_t robject,
     shaderprogram_t program
 );
 
+int survRenderObjectDrawRange (
 int survRenderObjectDrawRange (
     window_t window,
     renderobject_t robject,

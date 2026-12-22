@@ -53,6 +53,7 @@ static GLenum getDrawMode ( enum DrawMode mode ) {
 }
 
 int survSpawnRenderObject ( renderobject_t* robject, window_t window ) {
+int survSpawnRenderObject ( renderobject_t* robject, window_t window ) {
     if ( !robject || window >= WINDOW_MAX ) return FAIL;
 
     GladGLContext* gl = NULL;
@@ -95,6 +96,7 @@ int survSpawnRenderObject ( renderobject_t* robject, window_t window ) {
     return OK;
 }
 void survDropRenderObject ( window_t window, renderobject_t robject ) {
+void survDropRenderObject ( window_t window, renderobject_t robject ) {
     if ( window >= WINDOW_MAX || robject <= RENDER_OBJECT_MAX * window || robject > RENDER_OBJECT_MAX * ( window + 1 ) ) return;
 
     GladGLContext* gl = NULL;
@@ -116,6 +118,7 @@ void survDropRenderObject ( window_t window, renderobject_t robject ) {
 
     gapcount[window]++;
 }
+int survRenderObjectSetData (
 int survRenderObjectSetData (
     window_t window,
     renderobject_t robject,
@@ -190,38 +193,24 @@ int survRenderObjectSetData (
 
     return OK;
 }
-
-int survRenderObjectBind ( window_t window, renderobject_t robject, unsigned int slot ) {
-    if (window >= WINDOW_MAX || robject <= RENDER_OBJECT_MAX * window || robject > RENDER_OBJECT_MAX * ( window + 1 ) )
-        return FAIL;
-
-    renderobject_t idx = robject - 1;
-    if ( vaos[idx] == 0 || vbos[idx] == 0 ) return FAIL;
-
-    GladGLContext* gl = NULL;
-    if ( windowGetContext ( &gl, window ) == FAIL ) return FAIL;
-
-    
-    gl->BindBufferBase ( GL_ARRAY_BUFFER, slot, vbos[idx] );
-
-    return OK;
-}
-
-unsigned int srvRenderObjectGetDrawMode ( renderobject_t robject ) {
+unsigned int survRenderObjectGetDrawMode ( renderobject_t robject ) {
     if ( robject == 0 || robject > RENDER_OBJECT_MAX * WINDOW_MAX ) return GL_TRIANGLES;
     return draw_modes[robject - 1];
 }
 
+unsigned int survRenderObjectGetVertexCount ( renderobject_t robject ) {
 unsigned int survRenderObjectGetVertexCount ( renderobject_t robject ) {
     if ( robject == 0 || robject > RENDER_OBJECT_MAX * WINDOW_MAX ) return 0;
     return vertex_counts[robject - 1];
 }
 
 unsigned int survRenderObjectGetIndexCount ( renderobject_t robject ) {
+unsigned int survRenderObjectGetIndexCount ( renderobject_t robject ) {
     if ( robject == 0 || robject > RENDER_OBJECT_MAX * WINDOW_MAX ) return 0;
     return index_counts[robject - 1];
 }
 
+int survRenderObjectDraw (
 int survRenderObjectDraw (
     window_t window,
     renderobject_t robject,
@@ -255,6 +244,7 @@ int survRenderObjectDraw (
     return status;
 }
 
+int survRenderObjectDrawRange (
 int survRenderObjectDrawRange (
     window_t window,
     renderobject_t robject,

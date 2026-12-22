@@ -41,10 +41,13 @@ static void onInit ( Payload* payload ) {
 	shader_t fs = survReadShader ( data->window, "triangle.fragment.glsl", SHADER_TYPE_FRAGMENT );
 
 	data->program = survCreateProgramFrom ( data->window, 2, vs, fs );
+	data->program = survCreateProgramFrom ( data->window, 2, vs, fs );
 	if ( vs == 0 || fs == 0 || data->program == 0 ) {
 		survStopPlay ( );
 		return;
 	}
+	survDestroyShader ( data->window, vs );
+	survDestroyShader ( data->window, fs );
 	survDestroyShader ( data->window, vs );
 	survDestroyShader ( data->window, fs );
 
@@ -62,6 +65,8 @@ static void onInit ( Payload* payload ) {
 
 	survSpawnRenderObject ( &data->triangle, data->window );
 	survRenderObjectSetData ( 
+	survSpawnRenderObject ( &data->triangle, data->window );
+	survRenderObjectSetData ( 
 		data->window,
 		data->triangle,
 		vertices,
@@ -75,6 +80,7 @@ static void onInit ( Payload* payload ) {
 		SURV_USAGE_STATIC_DRAW
 	);
 	survSpawnTextureFromFile(
+	survSpawnTextureFromFile(
 		&data->texture, data->window, "testpic.png",
 		SURV_FILTER_NEAREST,
 		SURV_WRAP_REPEAT
@@ -84,6 +90,7 @@ static void onInit ( Payload* payload ) {
 static void onUpdate ( Payload* payload ) {
 	TriangleSceneData* data = (TriangleSceneData*)payload->ptr;
 
+	if ( survWindowShouldClose ( data->window ) ) {
 	if ( survWindowShouldClose ( data->window ) ) {
 		survStopPlay ( );
 		return;
@@ -109,18 +116,22 @@ static void onRender ( Payload* payload ) {
 	);
 	mat4s proj = glms_perspective ( glm_rad ( 60.0f ), (float)DEFAULT_WIDTH / (float)DEFAULT_HEIGHT, 0.1f, 100.0f );
 	survTextureBind ( data->window, data->texture, 0 );
-	survSpSetInt  ( data->window, data->program, "u_Texture", 0 );
-	survSpSetMat4 ( data->window, data->program, "u_Model",      (const float*)model.raw );
-	survSpSetMat4 ( data->window, data->program, "u_View",       (const float*)view.raw );
-	survSpSetMat4 ( data->window, data->program, "u_Projection", (const float*)proj.raw );
+	spSetInt  ( data->window, data->program, "u_Texture", 0 );
+	spSetMat4 ( data->window, data->program, "u_Model",      (const float*)model.raw );
+	spSetMat4 ( data->window, data->program, "u_View",       (const float*)view.raw );
+	spSetMat4 ( data->window, data->program, "u_Projection", (const float*)proj.raw );
 
 
+	survRenderObjectDraw ( data->window, data->triangle, data->program );
 	survRenderObjectDraw ( data->window, data->triangle, data->program );
 }
 
 static void onTerminate ( Payload* payload ) {
 	TriangleSceneData* data = (TriangleSceneData*)payload->ptr;
 
+	survDropRenderObject ( data->window, data->triangle );
+	survDestroyProgram ( data->window, data->program );
+	survDestroyWindow ( data->window );
 	survDropRenderObject ( data->window, data->triangle );
 	survDestroyProgram ( data->window, data->program );
 	survDestroyWindow ( data->window );

@@ -22,27 +22,25 @@ typedef struct {
     Vector2 size;
 } Rect2;
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 int survWindowSpawn ( window_t* window, const char* );
 int survWindowSpawnV ( window_t* window, const char*, Vector2 size );
 int survWindowSpawnR ( window_t* window, const char*, Rect2 );
 
 int survDestroyWindow ( window_t window );
+int survDestroyWindow ( window_t window );
 
+int survWindowShouldClose ( window_t window );
+int survWindowSwapBuffers ( window_t window );
 int survWindowShouldClose ( window_t window );
 int survWindowSwapBuffers ( window_t window );
 
 int survWindowSetKeyHandler ( window_t window, keyhandlerfn fn );
 int survWindowSetMouseButtonHandler ( window_t window, mousebuttonhandlerfn fn );
 int survWindowSetMouseMotionHandler ( window_t window, mousemotionhandlerfn fn );
+int survWindowSetKeyHandler ( window_t window, keyhandlerfn fn );
+int survWindowSetMouseButtonHandler ( window_t window, mousebuttonhandlerfn fn );
+int survWindowSetMouseMotionHandler ( window_t window, mousemotionhandlerfn fn );
 
 int survWindowClear ( window_t window );
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* SURV_RENDER_WINDOW_H */
