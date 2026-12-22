@@ -49,7 +49,7 @@ static void applyScene ( void ) {
     if ( state.nextScene->init ) state.nextScene->init ( &state.payload );
 }
 
-int main ( int argc, const char* argv[argc] ) {
+int main ( int argc, const char* argv[] ) {
     if ( renderInit ( ) != OK ) {
         printf ( "Failed to init render\n");
         return -1;
