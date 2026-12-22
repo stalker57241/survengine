@@ -298,6 +298,17 @@ int srvRenderObjectDrawRange (
     gl->BindVertexArray ( 0 );
     return status;
 }
+
+int srvRenderObjectDrawInstanced (
+    window_t window,
+    renderobject_t robject,
+    shaderprogram_t program,
+	unsigned int instancecount
+) {
+    /* TODO: write functinality */
+    return FAIL;
+}
+
 /* ENGINE */
 
 unsigned int getRenderObjectVao ( renderobject_t robject ) {
