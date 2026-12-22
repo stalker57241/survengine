@@ -173,13 +173,13 @@ static void setUniform ( window_t window, shaderprogram_t program, const char* n
     }
 }
 
-void spSetInt   ( window_t window, shaderprogram_t program, const char* name, int value )           { setUniform ( window, program, name, UNI_INT, &value);     };
-void spSetFloat ( window_t window, shaderprogram_t program, const char* name, float value )         { setUniform ( window, program, name, UNI_FLOAT, &value);   };
-void spSetVec2  ( window_t window, shaderprogram_t program, const char* name, const float* value )  { setUniform ( window, program, name, UNI_VEC2, value);    };
-void spSetVec3  ( window_t window, shaderprogram_t program, const char* name, const float* value )  { setUniform ( window, program, name, UNI_VEC3, value);    };
-void spSetVec4  ( window_t window, shaderprogram_t program, const char* name, const float* value )  { setUniform ( window, program, name, UNI_VEC4, value);    };
-void spSetMat3  ( window_t window, shaderprogram_t program, const char* name, const float* value )  { setUniform ( window, program, name, UNI_MAT3, value);    };
-void spSetMat4  ( window_t window, shaderprogram_t program, const char* name, const float* value )  { setUniform ( window, program, name, UNI_MAT4, value);    };
+void survSpSetInt   ( window_t window, shaderprogram_t program, const char* name, int value )           { setUniform ( window, program, name, UNI_INT, &value);     };
+void survSpSetFloat ( window_t window, shaderprogram_t program, const char* name, float value )         { setUniform ( window, program, name, UNI_FLOAT, &value);   };
+void survSpSetVec2  ( window_t window, shaderprogram_t program, const char* name, const float* value )  { setUniform ( window, program, name, UNI_VEC2, value);    };
+void survSpSetVec3  ( window_t window, shaderprogram_t program, const char* name, const float* value )  { setUniform ( window, program, name, UNI_VEC3, value);    };
+void survSpSetVec4  ( window_t window, shaderprogram_t program, const char* name, const float* value )  { setUniform ( window, program, name, UNI_VEC4, value);    };
+void survSpSetMat3  ( window_t window, shaderprogram_t program, const char* name, const float* value )  { setUniform ( window, program, name, UNI_MAT3, value);    };
+void survSpSetMat4  ( window_t window, shaderprogram_t program, const char* name, const float* value )  { setUniform ( window, program, name, UNI_MAT4, value);    };
 
 
 /* ENGINE */

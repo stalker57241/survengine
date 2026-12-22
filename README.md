@@ -176,9 +176,9 @@ static void onRender ( Payload* pl ) {
     survWindowClear ( pl->rootwin );
 
     /* Setting uniforms */
-    spSetMat4 ( pl->rootwin, data->program, "u_Model",      (const float*)model.raw );
-    spSetMat4 ( pl->rootwin, data->program, "u_View",       (const float*)view.raw );
-    spSetMat4 ( pl->rootwin, data->program, "u_Projection", (const float*)proj.raw );
+    survSpSetMat4 ( pl->rootwin, data->program, "u_Model",      (const float*)model.raw );
+    survSpSetMat4 ( pl->rootwin, data->program, "u_View",       (const float*)view.raw );
+    survSpSetMat4 ( pl->rootwin, data->program, "u_Projection", (const float*)proj.raw );
 
     survRenderObjectDraw ( pl->rootwin, data->triangle, data->program );
     survWindowSwapBuffers ( pl->rootwin );
