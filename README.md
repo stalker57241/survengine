@@ -6,7 +6,7 @@
 
 Game engine for 2D/3D games on C, using GLFW+OpenGL+CGLM stack.
 
-# Engine progress
+## Engine progress
 
 - [x] Mainloop processing
 - [x] Window management (Using [`GLFW`](https://github.com/glfw/glfw))
@@ -36,7 +36,7 @@ Game engine for 2D/3D games on C, using GLFW+OpenGL+CGLM stack.
 - [ ] Make graphics part optional (To detach window render subsystem and attach TUI subsystem optionally)
     - [ ] Integrate with graphics part of [crawl_engine](https://github.com/stalker57241/crawl_engine)
 
-# Quick start
+## Quick start
 
 Attach engine as subdirectory in your `CMakeLists.txt`
 ```cmake
@@ -227,6 +227,10 @@ void postterminate ( void ) {
 
 ![Screenshot0](docs/screenshot0.png)
 
+### [ECS example](examples/ecsexample/loader.c)
+
+![Screenshot1](docs/screenshot1.png)
+
 ## Links
 
 - [`triangle test` loader](examples/triangletest/loader.c)
@@ -234,3 +238,4 @@ void postterminate ( void ) {
 - [`glfw`](https://github.com/glfw/glfw)
 - [`glad-gl`](https://gen.glad.sh)
 - [`nothings/stb`, where I took `stb_image`](https://github.com/nothings/stb)
+- [`freeecs`](https://github.com/stalker57241/freeecs)
