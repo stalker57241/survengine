@@ -231,6 +231,8 @@ void postterminate ( void ) {
 
 ![Screenshot1](docs/screenshot1.png)
 
+![Screenshot2](docs/screenshot2.png)
+
 ## Links
 
 - [`triangle test` loader](examples/triangletest/loader.c)
