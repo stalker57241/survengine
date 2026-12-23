@@ -5,6 +5,7 @@
 #include "surv/render/shader.h"
 #include "surv/render/shaderprogram.h"
 #include "surv/render/renderobject.h"
+#include "surv/render/ssbo.h"
 
 #include "cglm/struct.h"
 
@@ -13,6 +14,13 @@
 #include "freeecs/entitystore.h"
 #include "freeecs/system.h"
 
+/* PLAYGROUND */
+#define OFFSET_X -2.0f
+#define OFFSET_Y -2.0f
+
+#define WIDTH 4
+#define HEIGHT 4
+
 enum Stage {
 	STAGE_RENDER
 };
@@ -20,6 +28,9 @@ enum Stage {
 typedef struct {
 	ref_t entstore;
 	vec3s campos;
+	ssbo_t panel;
+	renderobject_t object;
+	shaderprogram_t program;
 } State;
 
 State state;
@@ -33,7 +44,18 @@ enum ModelType {
 	PANEL_MODEL = 1,
 };
 
+union PanelData {
+	struct {
+		unsigned int x:2;
+		unsigned int y:2;
+		unsigned int z:2;
+	};
+	int raw;
+};
+
 typedef struct {
+	int panel_count;
+	union PanelData* panels;
 	const char* vshader_path;
 	const char* fshader_path;
 	enum DrawMode mode;
@@ -42,6 +64,8 @@ typedef struct {
 	unsigned int attrib_count;
 	vertexattrib_t* attribs;
 } Model;
+
+
 const Vertex panel[4] = {
 	/* POSITION	*/
 	{ {0.0f, 0.0f} },
@@ -49,27 +73,26 @@ const Vertex panel[4] = {
 	{ {0.0f, 1.0f} },
 	{ {1.0f, 1.0f} },
 };
-const Model models[] = {
-	[PANEL_MODEL - 1] = {
-		"plane.vertex.glsl",
-		"plane.fragment.glsl",
-		SURV_DRAW_TRIANGLE_STRIP,
-		4, panel,
-		1, (vertexattrib_t[]) {
-			{ 0, 2, SURV_TYPE_FLOAT, false, offsetof ( Vertex, position )},
-		}
-	},
+Model model = {
+	WIDTH * HEIGHT,
+	NULL,
+	"plane.vertex.glsl",
+	"plane.fragment.glsl",
+	SURV_DRAW_TRIANGLE_STRIP,
+	4, panel,
+	1, (vertexattrib_t[]) {
+		{ 0, 2, SURV_TYPE_FLOAT, false, offsetof ( Vertex, position )},
+	}
 };
 
 struct EntityModel {
 	enum ModelType type;
+	int idx;
 	window_t window;
-	renderobject_t object;
-	shaderprogram_t program;
 };
 
 struct Vector {
-	float x, y;
+	int x, y;
 };
 
 static void entityModelCreate ( void* mem, void* pl ) {
@@ -78,11 +101,12 @@ static void entityModelCreate ( void* mem, void* pl ) {
 	struct EntityModel* objpl = pl;
 	if ( pl ) {
 		obj->type = objpl->type;
+		obj->idx = objpl->idx;
 		obj->window = objpl->window;
-		obj->object = objpl->object;
-		obj->program = objpl->program;
 	} else {
 		obj->type = 0;
+		obj->idx = 0;
+		obj->window = 0;
 	}
 }
 static void vectorCreate ( void* mem, void* pl) {
@@ -109,14 +133,13 @@ struct ComponentMeta vectorMeta = {
 
 static component_t entity_model_comp;
 static component_t position_comp;
-static component_t size_comp;
 
-static ref_t spawnPanel ( window_t window, ref_t store, float x, float y, float w, float h ) {
+static ref_t spawnPanel ( window_t window, ref_t store, int x, int y, int idx ) {
 	ref_t entity = spawnEntity ( store );
 	renderobject_t robj = 0;
 	shader_t vs, fs;
-	vs = survReadShader ( window, models[PANEL_MODEL - 1].vshader_path, SHADER_TYPE_VERTEX);
-	fs = survReadShader ( window, models[PANEL_MODEL - 1].fshader_path, SHADER_TYPE_FRAGMENT);
+	vs = survReadShader ( window, model.vshader_path, SHADER_TYPE_VERTEX);
+	fs = survReadShader ( window, model.fshader_path, SHADER_TYPE_FRAGMENT);
 	shaderprogram_t program = survCreateProgramFrom( window, 2, vs, fs );
 	
 	survDestroyShader ( window, vs );
@@ -126,28 +149,27 @@ static ref_t spawnPanel ( window_t window, ref_t store, float x, float y, float 
 	survRenderObjectSetData ( 
 		window,
 		robj,
-		models[PANEL_MODEL - 1].vertices,
+		model.vertices,
 		sizeof(Vertex),
-		models[PANEL_MODEL - 1].vertex_count,
+		model.vertex_count,
 		NULL,
 		0,
-		models[PANEL_MODEL - 1].attribs,
-		models[PANEL_MODEL - 1].attrib_count,
-		models[PANEL_MODEL - 1].mode,
+		model.attribs,
+		model.attrib_count,
+		model.mode,
 		SURV_USAGE_STATIC_DRAW
 	);
 	const struct EntityModel model = {
 		.type = PANEL_MODEL,
 		.window = window,
-		.object = robj,
-		.program = program
+		.idx = idx,
 	};
+	state.object = robj;
+	state.program = program;
 	const struct Vector pos = {x, y};
-	const struct Vector size = {w, h};
 
 	entityAddComponent ( entity, entity_model_comp, &model );
 	entityAddComponent ( entity, position_comp, &pos );
-	entityAddComponent ( entity, size_comp, &size );
 	return entity;
 }
 
@@ -156,55 +178,40 @@ static void renderSystem ( ref_t entity, void** components, void* payload ) {
 	printf ( "renderSystem\n" );
 	struct EntityModel* type = components[0];
 	struct Vector* position = components[1];
-	struct Vector* size = components[2];
 
-	vec3s pos = { position->x, position->y, 0.0 };
-	vec3s sz = { size->x, size->y, 1.0 };
-	mat4s model = glms_mat4_identity ( );
-	model = glms_translate ( model,  pos );
-	model = glms_scale ( model, sz );
-
-	mat4s view = glms_lookat (
-		state->campos,
-		(vec3s){{ 0.0f, 0.0f, 0.0f }},
-		(vec3s){{ 0.0f, 1.0f, 0.0f }}
-	);
-	mat4s proj = glms_perspective ( glm_rad ( 60.0f ), (float)DEFAULT_WIDTH / (float)DEFAULT_HEIGHT, 0.1f, 100.0f );
-	survSpSetMat4 ( type->window, type->program, "u_Model",      (const float*)model.raw );
-	survSpSetMat4 ( type->window, type->program, "u_View", (const float*)view.raw );
-	survSpSetMat4 ( type->window, type->program, "u_Projection", (const float*)proj.raw );
-
-	survRenderObjectDraw ( type->window, type->object, type->program );
+	model.panels[type->idx].x = position->x;
+	model.panels[type->idx].y = position->y;
+	model.panels[type->idx].z = type->idx / 3;
 }
 
 static void onInit ( Payload* pl ) {
 	State* st = pl->ptr;
-	st->campos = (vec3s){{ 0.0f, 0.0f, 3.0f }};
+	model.panels = calloc ( WIDTH * HEIGHT, sizeof ( union PanelData ));
+		
+	st->campos = (vec3s){{ 0.0f, 0.0f, 8.0f }};
 	entity_model_comp = componentRegister ( &entityModelMeta );
 	position_comp = componentRegister ( &vectorMeta );
-	size_comp = componentRegister ( &vectorMeta );
+
+	survSpawnSSBO ( &st->panel, pl->rootwin );
+	
+	survSSBOSetData ( pl->rootwin, st->panel, sizeof ( union PanelData ) * WIDTH * HEIGHT, model.panels, SURV_USAGE_STATIC_DRAW);
 
 	st->entstore = storeInit ( (struct StoreConfiguration) {
-		.component_count = 3,
-		.components = (component_t[]) { entity_model_comp, position_comp, size_comp },
+		.component_count = 2,
+		.components = (component_t[]) { entity_model_comp, position_comp },
 		.entity_capacity = 512
 	} );
 
-/* PLAYGROUND */
-#define OFFSET_X -2.0f
-#define OFFSET_Y -2.0f
 
-#define WIDTH 3
-#define HEIGHT 3
-
-	for (char i = 0; i < 9; i++) {
-		spawnPanel ( pl->rootwin, st->entstore, (i % WIDTH) * 1.0f + OFFSET_X, (i / HEIGHT % WIDTH) * 1.0f + OFFSET_Y, 1.0f, 1.0f );
+	
+	for (char i = 0; i < WIDTH * HEIGHT; i++) {
+		spawnPanel ( pl->rootwin, st->entstore, (i) & 0b11, (i >> 2) & 0b11, i);
 	}
 
 	systemRegister ( (struct System) {
 		.stageidx = STAGE_RENDER,
-		.count = 3,
-		.req = (component_t[]) { entity_model_comp, position_comp, size_comp },
+		.count = 2,
+		.req = (component_t[]) { entity_model_comp, position_comp },
 		.fn = renderSystem
 	}, st );
 }
@@ -212,7 +219,25 @@ static void onInit ( Payload* pl ) {
 static void onRender ( Payload* pl ) {
 	State* st = pl->ptr;
 
+	mat4s m = glms_mat4_identity ( );
+	m = glms_translate ( m, (vec3s) { OFFSET_X, OFFSET_Y, 0.0f } );
+	mat4s view = glms_lookat (
+		st->campos,
+		(vec3s){{ 0.0f, 0.0f, 0.0f }},
+		(vec3s){{ 0.0f, 1.0f, 0.0f }}
+	);
+	mat4s proj = glms_perspective ( glm_rad ( 60.0f ), (float)DEFAULT_WIDTH / (float)DEFAULT_HEIGHT, 0.1f, 100.0f );
+	
+
+	survSpSetMat4 ( pl->rootwin, st->program, "u_Model", (const float*)m.raw );
+	survSpSetMat4 ( pl->rootwin, st->program, "u_View", (const float*)view.raw );
+	survSpSetMat4 ( pl->rootwin, st->program, "u_Projection", (const float*)proj.raw );
+
 	systemsUpdate ( STAGE_RENDER, st->entstore.store );
+	survSSBOSetSubData ( pl->rootwin, st->panel, 0, sizeof ( union PanelData ) * WIDTH * HEIGHT, model.panels);
+	survSSBOBind ( pl->rootwin, st->panel, 0 );
+
+	survRenderObjectDrawInstanced ( pl->rootwin, st->object, st->program, WIDTH * HEIGHT );
 }
 
 static void onTerminate ( Payload* pl ) {
