@@ -175,7 +175,7 @@ static ref_t spawnPanel ( window_t window, ref_t store, int x, int y, int idx ) 
 
 static void renderSystem ( ref_t entity, void** components, void* payload ) {
 	State* state = payload;
-	printf ( "renderSystem\n" );
+	
 	struct EntityModel* type = components[0];
 	struct Vector* position = components[1];
 
