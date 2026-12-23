@@ -307,7 +307,6 @@ int survRenderObjectDraw (
     \retval `0`             when successful
 */
 int survRenderObjectDrawRange (
-int survRenderObjectDrawRange (
     window_t window,
     renderobject_t robject,
     shaderprogram_t program,
