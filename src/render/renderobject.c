@@ -291,7 +291,7 @@ int survRenderObjectDrawRange (
     return status;
 }
 
-int srvRenderObjectDrawInstanced (
+int survRenderObjectDrawInstanced (
     window_t window,
     renderobject_t robject,
     shaderprogram_t program,

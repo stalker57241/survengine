@@ -81,7 +81,7 @@ int survRenderObjectDrawRange (
     unsigned int count
 );
 
-int srvRenderObjectDrawInstanced (
+int survRenderObjectDrawInstanced (
     window_t window,
     renderobject_t robject,
     shaderprogram_t program,
