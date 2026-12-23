@@ -44,8 +44,6 @@ extern "C" {
 int survSpawnRenderObject ( renderobject_t*, window_t );
 void survDropRenderObject ( window_t, renderobject_t );
 
-// Load vertices to VBO and configure VAO
-int survRenderObjectSetData (
 int survRenderObjectSetData (
     window_t,
     renderobject_t,
@@ -66,13 +64,11 @@ unsigned int survRenderObjectGetVertexCount ( renderobject_t robject );
 unsigned int survRenderObjectGetDrawMode ( renderobject_t robject );
 
 int survRenderObjectDraw (
-int survRenderObjectDraw (
     window_t window,
     renderobject_t robject,
     shaderprogram_t program
 );
 
-int survRenderObjectDrawRange (
 int survRenderObjectDrawRange (
     window_t window,
     renderobject_t robject,

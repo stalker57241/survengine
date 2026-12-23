@@ -60,7 +60,6 @@ static GLenum getDrawMode ( enum DrawMode mode ) {
     \retval `0`             when successful
 */
 int survSpawnRenderObject ( renderobject_t* robject, window_t window ) {
-int survSpawnRenderObject ( renderobject_t* robject, window_t window ) {
     if ( !robject || window >= WINDOW_MAX ) return FAIL;
 
     GladGLContext* gl = NULL;
@@ -108,7 +107,6 @@ int survSpawnRenderObject ( renderobject_t* robject, window_t window ) {
     \param[in] robject      render object index
 */
 void survDropRenderObject ( window_t window, renderobject_t robject ) {
-void survDropRenderObject ( window_t window, renderobject_t robject ) {
     if ( window >= WINDOW_MAX || robject <= RENDER_OBJECT_MAX * window || robject > RENDER_OBJECT_MAX * ( window + 1 ) ) return;
 
     GladGLContext* gl = NULL;
@@ -147,7 +145,6 @@ void survDropRenderObject ( window_t window, renderobject_t robject ) {
     \retval `-1`            when failed
     \retval `0`             when successful
 */
-int survRenderObjectSetData (
 int survRenderObjectSetData (
     window_t window,
     renderobject_t robject,
@@ -238,7 +235,6 @@ unsigned int survRenderObjectGetDrawMode ( renderobject_t robject ) {
     \returns vertex count
 */
 unsigned int survRenderObjectGetVertexCount ( renderobject_t robject ) {
-unsigned int survRenderObjectGetVertexCount ( renderobject_t robject ) {
     if ( robject == 0 || robject > RENDER_OBJECT_MAX * WINDOW_MAX ) return 0;
     return vertex_counts[robject - 1];
 }
@@ -248,7 +244,6 @@ unsigned int survRenderObjectGetVertexCount ( renderobject_t robject ) {
     \param[in]  robject render object index
     \returns index count
 */
-unsigned int survRenderObjectGetIndexCount ( renderobject_t robject ) {
 unsigned int survRenderObjectGetIndexCount ( renderobject_t robject ) {
     if ( robject == 0 || robject > RENDER_OBJECT_MAX * WINDOW_MAX ) return 0;
     return index_counts[robject - 1];
@@ -262,7 +257,6 @@ unsigned int survRenderObjectGetIndexCount ( renderobject_t robject ) {
     \retval `-1`            when failed
     \retval `0`             when successful
 */
-int survRenderObjectDraw (
 int survRenderObjectDraw (
     window_t window,
     renderobject_t robject,
