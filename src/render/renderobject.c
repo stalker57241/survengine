@@ -52,6 +52,13 @@ static GLenum getDrawMode ( enum DrawMode mode ) {
     }
 }
 
+/*!
+    \brief Creates render object
+    \param[out] robject     Pointer for index of render object
+    \param[in] window       window index
+    \retval `-1`            when failed
+    \retval `0`             when successful
+*/
 int survSpawnRenderObject ( renderobject_t* robject, window_t window ) {
 int survSpawnRenderObject ( renderobject_t* robject, window_t window ) {
     if ( !robject || window >= WINDOW_MAX ) return FAIL;
@@ -95,6 +102,11 @@ int survSpawnRenderObject ( renderobject_t* robject, window_t window ) {
     *robject = idx + 1;
     return OK;
 }
+/*!
+    \brief Destroys render object
+    \param[in] window       window index
+    \param[in] robject      render object index
+*/
 void survDropRenderObject ( window_t window, renderobject_t robject ) {
 void survDropRenderObject ( window_t window, renderobject_t robject ) {
     if ( window >= WINDOW_MAX || robject <= RENDER_OBJECT_MAX * window || robject > RENDER_OBJECT_MAX * ( window + 1 ) ) return;
@@ -118,6 +130,23 @@ void survDropRenderObject ( window_t window, renderobject_t robject ) {
 
     gapcount[window]++;
 }
+
+/*!
+    \brief Sets render object data
+    \param[in] window       window index
+    \param[in] robject      Pointer for index of render object
+    \param[in] vertices     Vertex data for model
+    \param[in] vertex_size  size of Vertex element
+    \param[in] vertex_count Count of vertex elements
+    \param[in] indices      Index data for model
+    \param[in] index_count  Count of index elements
+    \param[in] attribs      attrib data for model
+    \param[in] attrib_count Count of attributes
+    \param[in] mode         Draw mode
+    \param[in] usage        Usage ( STATIC_DRAW / DYNAMIC_DRAW)    
+    \retval `-1`            when failed
+    \retval `0`             when successful
+*/
 int survRenderObjectSetData (
 int survRenderObjectSetData (
     window_t window,
@@ -193,23 +222,46 @@ int survRenderObjectSetData (
 
     return OK;
 }
+/*!
+    \brief Get draw mode of render object
+    \param[in]  robject render object index
+    \returns draw mode (real)
+*/
 unsigned int survRenderObjectGetDrawMode ( renderobject_t robject ) {
     if ( robject == 0 || robject > RENDER_OBJECT_MAX * WINDOW_MAX ) return GL_TRIANGLES;
     return draw_modes[robject - 1];
 }
 
+/*!
+    \brief Get vertex count of render object
+    \param[in]  robject render object index
+    \returns vertex count
+*/
 unsigned int survRenderObjectGetVertexCount ( renderobject_t robject ) {
 unsigned int survRenderObjectGetVertexCount ( renderobject_t robject ) {
     if ( robject == 0 || robject > RENDER_OBJECT_MAX * WINDOW_MAX ) return 0;
     return vertex_counts[robject - 1];
 }
 
+/*!
+    \brief Get index count of render object
+    \param[in]  robject render object index
+    \returns index count
+*/
 unsigned int survRenderObjectGetIndexCount ( renderobject_t robject ) {
 unsigned int survRenderObjectGetIndexCount ( renderobject_t robject ) {
     if ( robject == 0 || robject > RENDER_OBJECT_MAX * WINDOW_MAX ) return 0;
     return index_counts[robject - 1];
 }
 
+/*!
+    \brief Draws render object
+    \param[in] window       window index
+    \param[in] robject      Pointer for index of render object
+    \param[in] program      Shader program to use
+    \retval `-1`            when failed
+    \retval `0`             when successful
+*/
 int survRenderObjectDraw (
 int survRenderObjectDraw (
     window_t window,
@@ -244,6 +296,16 @@ int survRenderObjectDraw (
     return status;
 }
 
+/*!
+    \brief Draws render object vertices
+    \param[in] window       window index
+    \param[in] robject      Pointer for index of render object
+    \param[in] program      Shader program to use
+    \param[in] offset       offset of vertices to draw
+    \param[in] count        count of vertices to draw
+    \retval `-1`            when failed
+    \retval `0`             when successful
+*/
 int survRenderObjectDrawRange (
 int survRenderObjectDrawRange (
     window_t window,
@@ -291,6 +353,15 @@ int survRenderObjectDrawRange (
     return status;
 }
 
+/*!
+    \brief Draws render object several times. To pass data, you can use ssbo.
+    \param[in] window           window index
+    \param[in] robject          Pointer for index of render object
+    \param[in] program          Shader program to use
+    \param[in] instancecount    count of instances to draw
+    \retval `-1`                when failed
+    \retval `0`                 when successful
+*/
 int survRenderObjectDrawInstanced (
     window_t window,
     renderobject_t robject,
