@@ -65,8 +65,6 @@ static void onInit ( Payload* payload ) {
 
 	survSpawnRenderObject ( &data->triangle, data->window );
 	survRenderObjectSetData ( 
-	survSpawnRenderObject ( &data->triangle, data->window );
-	survRenderObjectSetData ( 
 		data->window,
 		data->triangle,
 		vertices,
@@ -80,7 +78,6 @@ static void onInit ( Payload* payload ) {
 		SURV_USAGE_STATIC_DRAW
 	);
 	survSpawnTextureFromFile(
-	survSpawnTextureFromFile(
 		&data->texture, data->window, "testpic.png",
 		SURV_FILTER_NEAREST,
 		SURV_WRAP_REPEAT
@@ -90,7 +87,6 @@ static void onInit ( Payload* payload ) {
 static void onUpdate ( Payload* payload ) {
 	TriangleSceneData* data = (TriangleSceneData*)payload->ptr;
 
-	if ( survWindowShouldClose ( data->window ) ) {
 	if ( survWindowShouldClose ( data->window ) ) {
 		survStopPlay ( );
 		return;
