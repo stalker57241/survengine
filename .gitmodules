@@ -1,9 +1,12 @@
 [submodule "deps/cglm"]
 	path = deps/cglm
 	url = https://github.com/recp/cglm
+	branch = v0.9.7
 [submodule "deps/glfw"]
 	path = deps/glfw
 	url = https://github.com/glfw/glfw
+	branch = 3.5.1
 [submodule "deps/ecs"]
 	path = deps/ecs
 	url = https://github.com/stalker57241/freeecs
+	branch = v0.1.0
