@@ -7,7 +7,7 @@
 #include <vulkan/vulkan.h>
 
 #include "surv/core.h"
-#include "surv/vma.h"
+#include "surv/render/vma.h"
 
 #ifndef CMD_BUFFERS
 #   define CMD_BUFFERS 2

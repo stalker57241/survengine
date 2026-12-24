@@ -56,7 +56,7 @@ int main ( int argc, const char* argv[] ) {
         return -1;
     }
     state.status = preinit ( );
-    if ( survWindowSpawn ( &state.payload.rootwin, state.title) != OK ) {
+    if ( survSpawnWindow ( &state.payload.rootwin, state.title, DEFAULT_WIDTH, DEFAULT_HEIGHT, 0, 0 ) != OK ) {
 		return FAIL;
 	}
     if (state.status != 0) {

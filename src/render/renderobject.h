@@ -30,8 +30,10 @@ typedef struct vertex_t {
     Color color;
 } Vertex;
 
+Vertex* survAddVertices(Window* window, usize count);
 int initRender(Window* window);
-
+int reallocRender(Window* window);
+unsigned int survGetVertexCount(Window* window);
 #ifdef __cplusplus
 }
 #endif

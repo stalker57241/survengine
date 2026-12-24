@@ -5,6 +5,8 @@
 #include "SDL3/SDL_vulkan.h"
 #include <vulkan/vulkan.h>
 
+#include "surv/core.h"
+
 struct Window {
     SDL_Window*  source_win;
     VkInstance   instance;

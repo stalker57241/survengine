@@ -3,7 +3,6 @@
 #include "util.h"
 #include "render.h"
 #include "renderobject.h"
-#include "shaderprogram.h"
 
 #include "surv/common.h"
 #include "surv/render/common.h"

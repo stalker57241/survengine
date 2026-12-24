@@ -30,7 +30,7 @@ int initVMA(Window* window) {
         .vulkanApiVersion = VK_API_VERSION_1_4
     };
     if (vmaCreateAllocator(&allocator_info, &window->allocator) != VK_SUCCESS) {
-        destroyVulkan(window);
+        detachVulkan(window);
         return FAIL;
     }
 
@@ -64,7 +64,7 @@ int allocaImages(Window* window) {
     return OK;
 
     fail:
-    destroyVulkan(window);
+    detachVulkan(window);
     return FAIL;
 }
 
@@ -94,7 +94,7 @@ int setImageViews(Window* window) {
         };
         VkImageView view = VK_NULL_HANDLE;
         if (vkCreateImageView(window->device, &image_view_info, NULL, &view) != VK_SUCCESS) {
-            destroyVulkan(window);
+            detachVulkan(window);
             return FAIL;
         }
         window->image_views[i] = view;
@@ -115,7 +115,7 @@ int setRenderDone(Window* window) {
     while (i < window->image_count) {
         VkSemaphore semaphore = VK_NULL_HANDLE;
         if (vkCreateSemaphore(window->device, &semaphore_info, NULL, &semaphore) != VK_SUCCESS) {
-            destroyVulkan(window);
+            detachVulkan(window);
             return FAIL;
         }
         window->render_done[i] = semaphore;
@@ -136,7 +136,7 @@ int setImageReady(Window* window) {
     while (i < CMD_BUFFERS) {
         VkSemaphore semaphore = VK_NULL_HANDLE;
         if (vkCreateSemaphore(window->device, &semaphore_info, NULL, &semaphore) != VK_SUCCESS) {
-            destroyVulkan(window);
+            detachVulkan(window);
             return FAIL;
         }
         window->image_ready[i] = semaphore;
@@ -156,7 +156,7 @@ int setInFlight(Window* window) {
     while (i < CMD_BUFFERS) {
         VkFence fence = VK_NULL_HANDLE;
         if (vkCreateFence(window->device, &fence_info, NULL, &fence) != VK_SUCCESS) {
-            destroyVulkan(window);
+            detachVulkan(window);
             return FAIL;
         }
         window->in_flight[i] = fence;
@@ -844,7 +844,7 @@ VkResult queuePresentKHR(
 int recreate(Window* window) {
     int width, height;
     if (!SDL_GetWindowSizeInPixels(window->source_win, &width, &height)) {
-        destroyVulkan(window);
+        detachVulkan(window);
         return FAIL;
     }
     if (
@@ -871,7 +871,7 @@ int recreate(Window* window) {
         NULL
     );
     if (swapchain == VK_NULL_HANDLE) {
-        destroyVulkan(window);
+        detachVulkan(window);
         return FAIL;
     }
 
