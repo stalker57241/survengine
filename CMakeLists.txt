@@ -1,11 +1,14 @@
 cmake_minimum_required(VERSION 3.10)
 
 
-project(surv LANGUAGES C VERSION 0.1.0)
+project(surv LANGUAGES C CXX VERSION 0.1.0)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(SURV_DEBUG          OFF         CACHE BOOL      "Enable or disable debug build")
 set(SURV_BUILD_EXAMPLES OFF         CACHE BOOL      "Enable examples building")
@@ -20,6 +23,7 @@ set(CGLM_USE_TEST       OFF         CACHE BOOL      "" FORCE)
 
 find_package(SDL3 REQUIRED CONFIG)
 find_package(Vulkan REQUIRED)
+find_package(VulkanMemoryAllocator REQUIRED CONFIG)
 
 add_subdirectory(deps/glad)
 add_subdirectory(deps/cglm)
@@ -37,6 +41,7 @@ add_library(render src/render/window.c
     src/render/texture.c
     src/render/ssbo.c
     src/render/util.c
+    src/render/vma.cpp
 )
 if ( SURV_DEBUG )
     target_compile_definitions(render PRIVATE SHADER_DEBUG)
@@ -45,7 +50,7 @@ endif()
 
 target_compile_definitions(render PRIVATE ENGINE RENDER)
 
-target_link_libraries(render PUBLIC SDL3::SDL3 Vulkan::Vulkan PRIVATE surv_headers gl stb::image)
+target_link_libraries(render PUBLIC SDL3::SDL3 Vulkan::Vulkan GPUOpen::VulkanMemoryAllocator PRIVATE surv_headers gl stb::image)
 
 add_library(core src/core.c)
 target_compile_definitions(core PRIVATE ENGINE)

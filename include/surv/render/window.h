@@ -6,6 +6,13 @@
 #include <SDL3/SDL.h>
 #include <vulkan/vulkan.h>
 
+#include "surv/core.h"
+#include "surv/vma.h"
+
+#ifndef CMD_BUFFERS
+#   define CMD_BUFFERS 2
+#endif
+
 #define WINDOW_MAX ((size_t) 16)
 #define WINDOW_NULL ((WINDOW_MAX) + (1))
 
