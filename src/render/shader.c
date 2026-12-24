@@ -1,11 +1,5 @@
-#include <stdio.h>
-#include <stdlib.h>
+#include "window.h"
 
-#include "render.h"
-
-#include "surv/common.h"
-
-#include "surv/render/common.h"
 #include "surv/render/window.h"
 #include "surv/render/shader.h"
 

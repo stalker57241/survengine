@@ -29,13 +29,25 @@ struct Window {
 
     VkFormat format;
 
-    uint32_t extent_width;
-    uint32_t extent_height;
-    uint32_t image_count;
-    uint32_t frame;
+    u32 extent_width;
+    u32 extent_height;
+    u32 image_count;
+    u32 frame;
 
-    uint32_t graphic_family;
-    uint32_t present_family;
+    u32 graphic_family;
+    u32 present_family;
+
+    Vertex* vertices;
+    usize   vertex_count;
+    usize   vertices_capacity;
+
+    const char* vertex_shader;
+    const char* fragment_shader;
+
+    VmaAllocator      allocator;
+    VkBuffer          vertex_buffers[CMD_BUFFERS];
+    VmaAllocation     vertex_allocations[CMD_BUFFERS];
+    VmaAllocationInfo vertex_infos[CMD_BUFFERS];
 };
 
 #endif /* SURVWINDOW_H */
