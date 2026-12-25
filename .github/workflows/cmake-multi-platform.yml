@@ -38,7 +38,7 @@ jobs:
       if: matrix.os == 'ubuntu-latest'
       run: |
         sudo apt-get update
-        sudo apt-get install -y xorg-dev libwayland-dev libxkbcommon-dev
+        sudo apt-get install -y xorg-dev libwayland-dev libxkbcommon-dev vulkan-tools libvulkan-dev vulkan-validationlayers-dev spirv-tools glslang-tools shaderc
 
     - name: Set reusable strings
       id: strings
