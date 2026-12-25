@@ -59,16 +59,16 @@ layout (location = 0) in vec3 a_Pos;
 layout (location = 1) in vec3 a_Color;
 
 layout (set = 0, binding = 0) uniform TriangleUBO {
-    mat4 model;
-    mat4 view;
-    mat4 projection;
+	mat4 model;
+	mat4 view;
+	mat4 projection;
 } ubo;
 layout (location = 0) out vec3 v_Color;
 
 void main() {
-    v_Color = a_Color;
-    mat4 m = ubo.projection * ubo.view * ubo.model;
-    gl_Position = m * vec4(a_Pos, 1.0);
+	v_Color = a_Color;
+	mat4 m = ubo.projection * ubo.view * ubo.model;
+	gl_Position = m * vec4(a_Pos, 1.0);
 }
 ```
 
@@ -81,7 +81,7 @@ layout (location = 0) in vec3 v_Color;
 layout (location = 0) out vec4 FragColor;
 
 void main() {
-    FragColor = vec4(v_Color, 1.0);
+	FragColor = vec4(v_Color, 1.0);
 }
 ```
 
@@ -106,7 +106,7 @@ typedef struct {
 	SurvVertexBuffer* trianglevbo;
 	SurvMaterial* trianglemat;
 	u32 vertexcount;
-	
+
 	float angle;
 	float time_acc;
 	vec3s pos;
@@ -114,8 +114,8 @@ typedef struct {
 } TriangleSceneData;
 
 typedef struct {
-    vec3s pos;
-    vec3s color;
+	vec3s pos;
+	vec3s color;
 } Vertex;
 
 struct TriangleUBO {
@@ -136,24 +136,23 @@ static void setupParams (TriangleSceneData* data) {
 	data->time_acc = 0.0f;
 	data->pos = (vec3s){{ 0.0f, 0.0f, 0.0f }};
 	data->campos = (vec3s){{ 0.0f, 0.0f, 3.0f }};
-
 }
 
 static void onInit ( Payload* pl ) {
-    /* Getting our payload (See main_scene::payload) */
+	/* Getting our payload (See main_scene::payload) */
 	TriangleSceneData* data = payload->ptr;
 
-    /* Setup state */
-    setupParams(data);
+	/* Setup state */
+	setupParams(data);
 
-    // Define your own 
-    static const Vertex vertices[] = {
-        { { -0.5f, -0.5f, 0.0f }, { 1.0f, 0.0f, 0.0f } },
-        { {  0.5f, -0.5f, 0.0f }, { 0.0f, 1.0f, 0.0f } },
-        { {  0.0f,  0.5f, 0.0f }, { 0.0f, 0.0f, 1.0f } },
-    };
+	// Define your own 
+	static const Vertex vertices[] = {
+		{ { -0.5f, -0.5f, 0.0f }, { 1.0f, 0.0f, 0.0f } },
+		{ {  0.5f, -0.5f, 0.0f }, { 0.0f, 1.0f, 0.0f } },
+		{ {  0.0f,  0.5f, 0.0f }, { 0.0f, 0.0f, 1.0f } },
+	};
 
-    SurvVertexAttribute attrs[] = {
+	SurvVertexAttribute attrs[] = {
 		{0, 0, SURV_VERTEX_VEC3, offsetof(Vertex, pos)},
 		{1, 0, SURV_VERTEX_VEC3, offsetof(Vertex, color)},
 	};
@@ -168,7 +167,6 @@ static void onInit ( Payload* pl ) {
 	survSetVertexBindings(&bind, 1);
     
 	data->trianglemat = survCreateMaterial();
-
     
 	survSetupMaterialBinding ( payload->rootwin, data->trianglemat, 1,
 		(SurvMaterialBinding) { 0, SURV_DESCRIPTOR_UNIFORM_BUFFER, SURV_SHADER_STAGE_VERTEX_BIT }
@@ -181,20 +179,20 @@ static void onInit ( Payload* pl ) {
     
 	data->vertexcount = sizeof(vertices) / sizeof(Vertex);
 
-    // ubo
+	// ubo
 	survBufferCreate(&data->triangleubo, sizeof(struct TriangleUBO), SURV_BUFFER_USAGE_UNIFORM | SURV_BUFFER_USAGE_WRITE);
 
-    // VBO
+	// VBO
 	survBufferCreate(&data->trianglevbo, sizeof(vertices), SURV_BUFFER_USAGE_VERTEX | SURV_BUFFER_USAGE_WRITE);
-    // Immediate writing vertices
+	// Immediate writing vertices
 	survBufferWrite(data->trianglevbo, vertices, 0, sizeof(vertices));
 
-    survMaterialSetUniform(data->trianglemat, 0, data->triangleubo, 0, sizeof(struct TriangleUBO));
+	survMaterialSetUniform(data->trianglemat, 0, data->triangleubo, 0, sizeof(struct TriangleUBO));
 }
 
 static void onUpdate ( Payload* pl ) {
-    GameState* data = pl->ptr;
-    // Spinning 90 degrees per second
+	GameState* data = pl->ptr;
+	// Spinning 90 degrees per second
 	float dt = (float) payload->delta;
 	data->time_acc += dt;
 	data->angle += glm_rad ( 90.0f ) * dt;
@@ -202,16 +200,16 @@ static void onUpdate ( Payload* pl ) {
 }
 
 static void onRender ( Payload* pl ) {
-    GameState* data = pl->ptr;
+	GameState* data = pl->ptr;
 
-    mat4s model = glms_rotate_y ( glms_mat4_identity ( ), data->angle );
-    mat4s view  = glms_lookat ( data->campos, (vec3s){{ 0.0f, 0.0f, 0.0f }}, (vec3s){{ 0.0f, 1.0f, 0.0f }} );
-    mat4s proj  = glms_perspective ( glm_rad ( 60.0f ), (float)DEFAULT_WIDTH / (float)DEFAULT_HEIGHT, 0.1f, 100.0f );
+	mat4s model	= glms_rotate_y ( glms_mat4_identity ( ), data->angle );
+	mat4s view	= glms_lookat ( data->campos, (vec3s){{ 0.0f, 0.0f, 0.0f }}, (vec3s){{ 0.0f, 1.0f, 0.0f }} );
+	mat4s proj	= glms_perspective ( glm_rad ( 60.0f ), (float)DEFAULT_WIDTH / (float)DEFAULT_HEIGHT, 0.1f, 100.0f );
 
-    struct TriangleUBO ubo = {
-		.model = model,
-		.view = view,
-		.projection = proj
+	struct TriangleUBO ubo = {
+		.model		= model,
+		.view		= view,
+		.projection	= proj
 	};
 
 	survBufferWrite(data->triangleubo, &ubo, 0, sizeof(ubo));
@@ -221,7 +219,7 @@ static void onRender ( Payload* pl ) {
 }
 
 static void onTerminate ( Payload* pl ) {
-    GameState* data = pl->ptr;
+	GameState* data = pl->ptr;
 
 	survBufferDestroy(&data->trianglevbo);
 	survBufferDestroy(&data->triangleubo);
@@ -231,22 +229,22 @@ static void onTerminate ( Payload* pl ) {
 }
 
 static const Scene main_scene = {
-    .payload   = &state, /* Appears into Payload::ptr */
-    .init      = onInit,
-    .update    = onUpdate,
-    .render    = onRender,
-    .terminate = onTerminate,
+	.payload	= &state, /* Appears into Payload::ptr */
+	.init		= onInit,
+	.update		= onUpdate,
+	.render		= onRender,
+	.terminate	= onTerminate,
 };
 
 int preinit ( void ) {
-    /* Initializes user-defined systems, loads current scene, sets title */
-    survLoadScene ( &main_scene );
-    return OK;
+	/* Initializes user-defined systems, loads current scene, sets title */
+	survLoadScene ( &main_scene );
+	return OK;
 }
 
 void postterminate ( void ) {
-    /* PLACEHOLDER */
-    /* For closing user-defined systems, which work all time along */
+	/* PLACEHOLDER */
+	/* For closing user-defined systems, which work all time along */
 }
 ```
 
