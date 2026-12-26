@@ -30,30 +30,8 @@ typedef struct {
     } rate;
 } SurvVertexBinding;
 
-int survSetVertexBindings ( SurvVertexBinding* bindings, usize count );
-int survSetVertexAttributes ( SurvVertexAttribute* attrs, usize count );
-int survDrawVertices(Window* window, SurvVertexBuffer* vb, u32 vertex_count);
-
-int initVMA();
-int allocaImages(Window* window);
-int setImageViews(Window* window);
-int setRenderDone(Window* window);
-int setImageReady(Window* window);
-int setInFlight(Window* window);
-
-VkSwapchainKHR createSwapchainKHR(
-    VkPhysicalDevice physicalDevice,
-    VkDevice device,
-    VkSurfaceKHR surface,
-    size_t width,
-    size_t height,
-    u32 graphicsFamily,
-    u32 presentFamily,
-    VkSwapchainKHR oldSwapchain,
-    VkFormat* format,
-    u32* extentWidth,
-    u32* extentHeight,
-    u32* imageCount
-);
+int survRSetVertexBindings ( SurvVertexBinding* bindings, usize count );
+int survRSetVertexAttributes ( SurvVertexAttribute* attrs, usize count );
+int survRDrawVertices ( Window* window, SurvVertexBuffer* vb, u32 vertex_count );
 
 #endif /* SURV_RENDER_H */

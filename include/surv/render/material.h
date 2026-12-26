@@ -37,25 +37,25 @@ extern "C" {
 #endif
 
 // ... = struct Shader s1, struct Shader s2 ... struct Shader s(count-1)
-SurvMaterial* survCreateMaterial( void );
+SurvMaterial* survRCreateMaterial( void );
 
 
-int survSetupMaterialShader(Window* window, SurvMaterial* material, usize count, ...);
-int survSetupMaterialShaderv(Window* window, SurvMaterial* material, usize count, Shader* shaders);
+int survRSetupMaterialShader(Window* window, SurvMaterial* material, usize count, ...);
+int survRSetupMaterialShaderv(Window* window, SurvMaterial* material, usize count, Shader* shaders);
 
-int survSetupMaterialBinding(Window* window, SurvMaterial* material, usize count, ...);
-int survSetupMaterialBindingv(Window* window, SurvMaterial* material, usize count, SurvMaterialBinding* bindings);
+int survRSetupMaterialBinding(Window* window, SurvMaterial* material, usize count, ...);
+int survRSetupMaterialBindingv(Window* window, SurvMaterial* material, usize count, SurvMaterialBinding* bindings);
 
-int survSetCurrentMaterial(Window* window, SurvMaterial* material);
-void survDestroyMaterial(SurvMaterial* material);
-int survMaterialSetUniform(
+int survRSetCurrentMaterial(Window* window, SurvMaterial* material);
+void survRDestroyMaterial(SurvMaterial* material);
+int survRMaterialSetUniform(
     SurvMaterial* material,
     u32 binding,
     SurvVertexBuffer* buffer,
     usize offset,
     usize range
 );
-int survMaterialSetTexture (
+int survRMaterialSetTexture (
     SurvMaterial*,
     u32 binding,
     SurvTexture*

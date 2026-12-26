@@ -76,10 +76,15 @@ Use descriptive prefixes for your branches:
 
 Please adhere to the consistent coding style used across the codebase:
 
-- **Language standard**: `C11`. (_no compiler-specific extensions unless properly isolated_)
+- **Language standard**:
+  - `C11`. (_no compiler-specific extensions unless properly isolated_)
+  - `C++11`. (for [`VMA`](https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator) compilation)
 - **Naming conventions**:
-  - **Public functions**: prefix `surv` + `PascalCaseFunction` name. (e.g., `survLoadScene`)
-  - **Types and structs**: `PascalCase` for structs or `snake_case` + suffix `_t` for handles. (e.g., `Scene`, `window_t`)
+  - **Public functions**:
+      - `core`: prefix `surv` + `PascalCaseFunction` name. (e.g., `survLoadScene`)
+      - `render`: prefix `survR` + `PascalCaseFunction` name. (e.g., `survRCreateBuffer`)
+  - **Types and structs**: 
+    - `PascalCase` for structs. (e.g., `Scene`)
   - **Variables and struct fields**: `snake_case`.
   - **Macros and constants**: `UPPER_SNAKE_CASE`.
 - **Memory management**:

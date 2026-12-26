@@ -23,7 +23,7 @@ static int window_count = 0;
     \retval 0 (`OK`) when success
     \retval -1 (`FAIL`) when failed
 */
-int survSpawnWindow(Window** pwindow, const char* name, unsigned int width, unsigned int height, unsigned int x, unsigned int y) {
+int survRSpawnWindow(Window** pwindow, const char* name, unsigned int width, unsigned int height, unsigned int x, unsigned int y) {
     if (pwindow == NULL) return FAIL;
     Window* window = calloc(1, sizeof(struct Window));
     if (window == NULL) return FAIL;
@@ -56,7 +56,7 @@ int survSpawnWindow(Window** pwindow, const char* name, unsigned int width, unsi
     \retval 0 (`OK`) when successful
     \retval -1 (`FAIL`) when no window provided
 */
-int survDestroyWindow(Window* window) {
+int survRDestroyWindow(Window* window) {
     if (window == NULL) return FAIL;
 
     detachVulkan(window);
@@ -64,8 +64,8 @@ int survDestroyWindow(Window* window) {
     free(window);
     return OK;
 }
-int survWindowResetCurrentMaterial(Window* window) {
-    survSetCurrentMaterial(window, NULL);
+int survRWindowResetCurrentMaterial(Window* window) {
+    survRSetCurrentMaterial(window, NULL);
 }
 /* INTERNAL */
 

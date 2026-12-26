@@ -120,7 +120,7 @@ cleanup:
     return result;
 }
 
-int survSpawnTexture(Window* window, const char* file_name, SurvTexture** ptexture) {
+int survRSpawnTexture(Window* window, const char* file_name, SurvTexture** ptexture) {
     if (window == NULL || file_name == NULL || ptexture == NULL)
         return FAIL;
     SurvTexture* texture = calloc(1, sizeof(SurvTexture));
@@ -160,7 +160,7 @@ int survSpawnTexture(Window* window, const char* file_name, SurvTexture** ptextu
     return OK;
 }
 
-void survDestroyTexture(SurvTexture** ptexture) {
+void survRDestroyTexture(SurvTexture** ptexture) {
     survGImageFree(*ptexture);
     free(*ptexture);
     *ptexture = NULL;

@@ -137,7 +137,7 @@ static VkVertexInputRate convertVertexInputRate(enum SurvVertexInputRate rate) {
     return (VkVertexInputRate) rate;
 }
 
-SurvMaterial* survCreateMaterial( void ) {
+SurvMaterial* survRCreateMaterial( void ) {
     return calloc(1, sizeof(SurvMaterial));
 }
 
@@ -179,7 +179,7 @@ static int makeShaderStages(
     return OK;
 }
 
-int survSetVertexBindings ( SurvVertexBinding* bindings, usize count ) {
+int survRSetVertexBindings ( SurvVertexBinding* bindings, usize count ) {
     if (bindings == NULL || count == 0) return FAIL;
     if (vert_bindings != NULL || vert_binding_count != 0) {
         free(vert_bindings);
@@ -195,7 +195,7 @@ int survSetVertexBindings ( SurvVertexBinding* bindings, usize count ) {
     }
     return OK;
 }
-int survSetVertexAttributes ( SurvVertexAttribute* attrs, usize count ) {
+int survRSetVertexAttributes ( SurvVertexAttribute* attrs, usize count ) {
     if ( attrs == NULL || count == 0) return FAIL;
     if (vert_attributes != NULL || vert_attribute_count != 0) {
         free(vert_attributes);
@@ -431,12 +431,12 @@ int survSetupMaterialBinding(
     return survSetupMaterialBindingv(window, material, count, bindings);
 }
 
-int survSetCurrentMaterial(Window* window, SurvMaterial* material) {
+int survRSetCurrentMaterial(Window* window, SurvMaterial* material) {
     if (!window) return FAIL;
     window->current_material = material;
     return OK;
 }
-int survMaterialSetUniform(
+int survRMaterialSetUniform(
     SurvMaterial* material,
     u32 binding,
     SurvVertexBuffer* buffer,
@@ -462,7 +462,7 @@ int survMaterialSetUniform(
     return OK;
 }
 
-int survMaterialSetTexture (
+int survRMaterialSetTexture (
     SurvMaterial* material,
     u32 binding,
     SurvTexture* texture
@@ -493,7 +493,7 @@ int survMaterialSetTexture (
     vkUpdateDescriptorSets(device, 1, &wds, 0, NULL);
     return OK;
 }
-void survDestroyMaterial(SurvMaterial* material) {
+void survRDestroyMaterial(SurvMaterial* material) {
     if (!material) return;
     VkDevice device = getRenderEngine()->device;
     VkDescriptorPool pool = getRenderEngine()->descriptor_pool;

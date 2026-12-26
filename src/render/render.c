@@ -956,7 +956,7 @@ static void drawVertices(Window* window, SurvVertexBuffer* vb, u32 vertex_count)
     vkCmdDraw(cmd, vertex_count, 1, 0, 0);
 }
 
-int survDrawVertices(Window* window, SurvVertexBuffer* vb, u32 vertex_count) {
+int survRDrawVertices(Window* window, SurvVertexBuffer* vb, u32 vertex_count) {
     if (renderEngine.device == VK_NULL_HANDLE) return FAIL;
 
     if (vkWaitForFences(

@@ -38,7 +38,7 @@ static  VkBufferUsageFlags getBufferRole( enum SurvBufferUsage usage ) {
     return bits;
 }
 
-int survBufferCreate(SurvVertexBuffer** out, usize size, enum SurvBufferUsage usage) {
+int survRBufferCreate(SurvVertexBuffer** out, usize size, enum SurvBufferUsage usage) {
     if (out == NULL || size == 0 || usage == 0) return FAIL;
     VkBufferCreateInfo bci = BUFFER_CREATE_INFO;
     bci.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
@@ -69,7 +69,7 @@ int survBufferCreate(SurvVertexBuffer** out, usize size, enum SurvBufferUsage us
     return OK;
 }
 
-int survBufferDestroy(SurvVertexBuffer** pbuffer) {
+int survRBufferDestroy(SurvVertexBuffer** pbuffer) {
     if (pbuffer == NULL || *pbuffer == NULL) return FAIL;
     SurvVertexBuffer* buffer = *pbuffer;
     vmaDestroyBuffer(getRenderEngine()->allocator, buffer->buffer, buffer->allocation);
@@ -78,7 +78,7 @@ int survBufferDestroy(SurvVertexBuffer** pbuffer) {
     return OK;
 }
 
-int survBufferWrite(SurvVertexBuffer* buffer, const void* data, usize offset, usize size) {
+int survRBufferWrite(SurvVertexBuffer* buffer, const void* data, usize offset, usize size) {
     if (buffer == NULL || data == NULL || size == 0) return FAIL; 
     if (offset + size > buffer->capacity) return FAIL;
     if (buffer->info.pMappedData == NULL) return FAIL;
@@ -94,7 +94,7 @@ int survBufferWrite(SurvVertexBuffer* buffer, const void* data, usize offset, us
     ) != VK_SUCCESS) return FAIL;
     return OK;
 }
-int survBufferRead(SurvVertexBuffer* buffer, void* data, usize offset, usize size) {
+int survRBufferRead(SurvVertexBuffer* buffer, void* data, usize offset, usize size) {
     if (buffer == NULL || data == NULL || size == 0) return FAIL; 
     if (offset + size > buffer->capacity) return FAIL;
     if (buffer->info.pMappedData == NULL) return FAIL;

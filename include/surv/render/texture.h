@@ -12,8 +12,8 @@ typedef struct SurvTexture SurvTexture;
 extern "C" {
 #endif
 
-int survSpawnTexture(Window* window, const char* file_name, SurvTexture** ptexture);
-void survDestroyTexture(SurvTexture** ptexture);
+int survRSpawnTexture(Window* window, const char* file_name, SurvTexture** ptexture);
+void survRDestroyTexture(SurvTexture** ptexture);
 #ifdef __cplusplus
 }
 #endif

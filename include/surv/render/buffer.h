@@ -20,9 +20,9 @@ enum SurvBufferUsage {
 
 typedef struct SurvVertexBuffer SurvVertexBuffer;
 
-int survBufferCreate(SurvVertexBuffer** out, usize capacity, enum SurvBufferUsage);
-int survBufferDestroy(SurvVertexBuffer** pbuffer);
-int survBufferWrite(SurvVertexBuffer* buffer, const void* data, usize offset, usize size);
-int survBufferRead(SurvVertexBuffer* buffer, void* data, usize offset, usize size);
+int survRBufferCreate(SurvVertexBuffer** out, usize capacity, enum SurvBufferUsage);
+int survRBufferDestroy(SurvVertexBuffer** pbuffer);
+int survRBufferWrite(SurvVertexBuffer* buffer, const void* data, usize offset, usize size);
+int survRBufferRead(SurvVertexBuffer* buffer, void* data, usize offset, usize size);
 
 #endif /* SURV_RENDERBUFFER_H */

@@ -126,7 +126,7 @@ int main ( int argc, const char* argv[] ) {
         return FAIL;
     }
     stbi_set_flip_vertically_on_load(true);
-    if ( survSpawnWindow ( &state.payload.rootwin, state.title, DEFAULT_WIDTH, DEFAULT_HEIGHT, 0, 0 ) != OK ) {
+    if ( survRSpawnWindow ( &state.payload.rootwin, state.title, DEFAULT_WIDTH, DEFAULT_HEIGHT, 0, 0 ) != OK ) {
 		return FAIL;
 	}
     if (state.status != 0) {
@@ -134,7 +134,7 @@ int main ( int argc, const char* argv[] ) {
     }
 
 
-	survSetupMaterialShader(state.payload.rootwin, state.payload.rootwin->default_material, 2,
+	survRSetupMaterialShader(state.payload.rootwin, state.payload.rootwin->default_material, 2,
 		(Shader) { SURV_SHADER_STAGE_VERTEX_BIT, "main", (File) {default_vertex, default_vertex_size}},
 		(Shader) { SURV_SHADER_STAGE_FRAGMENT_BIT, "main", (File) {default_fragment, default_fragment_size}}
 	);
@@ -160,7 +160,7 @@ int main ( int argc, const char* argv[] ) {
         if ( state.supdate ) state.supdate ( &state.payload );
         
         // survWindowClear( state.payload.rootwin );
-	    survSetCurrentMaterial(state.payload.rootwin, state.payload.rootwin->default_material);
+	    survRSetCurrentMaterial(state.payload.rootwin, state.payload.rootwin->default_material);
         if ( state.srender ) state.srender ( &state.payload );
         
         pollEvents ( );
@@ -168,10 +168,10 @@ int main ( int argc, const char* argv[] ) {
     
     vkDeviceWaitIdle(getRenderEngine()->device);
     if ( state.sterm ) state.sterm ( &state.payload );
-    survDestroyMaterial(state.payload.rootwin->default_material);
+    survRDestroyMaterial(state.payload.rootwin->default_material);
     state.payload.rootwin->default_material = NULL;
     postterminate ( );
-    survDestroyWindow( state.payload.rootwin );
+    survRDestroyWindow( state.payload.rootwin );
     destroyVulkan ( );
     SDL_Quit();
     return state.status;

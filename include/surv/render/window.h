@@ -33,10 +33,10 @@ typedef struct {
 extern "C" {
 #endif
 
-int survSpawnWindow(Window** pwindow, const char* name, unsigned int width, unsigned int height, unsigned int x, unsigned int y);
-int survDestroyWindow(Window* window);
+int survRSpawnWindow(Window** pwindow, const char* name, unsigned int width, unsigned int height, unsigned int x, unsigned int y);
+int survRDestroyWindow(Window* window);
 
-int survWindowResetCurrentMaterial(Window* window);
+int survRWindowResetCurrentMaterial(Window* window);
 
 #ifdef __cplusplus
 }

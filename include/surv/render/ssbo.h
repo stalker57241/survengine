@@ -1,6 +1,7 @@
 #ifndef SURV_RENDER_SSBO_H
 #define SURV_RENDER_SSBO_H
 
+#include "surv/common.h"
 #include "surv/render/window.h"
 #include "surv/render/texture.h"
 
