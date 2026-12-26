@@ -286,7 +286,7 @@ static int createPipeline(
     }
     return OK;
 }
-int survSetupMaterialShaderv(Window* window, SurvMaterial* material, usize count, Shader* shaders) {
+int survRSetupMaterialShaderv(Window* window, SurvMaterial* material, usize count, Shader* shaders) {
     if (window == NULL || material == NULL || shaders == NULL || count == 0) return FAIL;
     int rc = OK;
     
@@ -334,7 +334,7 @@ fail:
     if (stages) free(stages);
     return rc;
 }
-int survSetupMaterialShader(Window* window, SurvMaterial* material, usize count, ...) {
+int survRSetupMaterialShader(Window* window, SurvMaterial* material, usize count, ...) {
     if (window == NULL || material == NULL || count == 0) return FAIL;
     Shader* shaderdata = calloc(count, sizeof(Shader));
     
@@ -348,9 +348,9 @@ int survSetupMaterialShader(Window* window, SurvMaterial* material, usize count,
         shaderdata[i].stage = shader.stage;
     }
     va_end(args);
-    return survSetupMaterialShaderv(window, material, count, shaderdata);
+    return survRSetupMaterialShaderv(window, material, count, shaderdata);
 }
-int survSetupMaterialBindingv(
+int survRSetupMaterialBindingv(
     Window* window,
     SurvMaterial* material,
     usize count,
@@ -411,7 +411,7 @@ fail:
     return rc;
 }
 
-int survSetupMaterialBinding(
+int survRSetupMaterialBinding(
     Window* window,
     SurvMaterial* material,
     usize count, ...
@@ -428,7 +428,7 @@ int survSetupMaterialBinding(
         bindings[i].stage = binding.stage;
     }
     va_end(args);
-    return survSetupMaterialBindingv(window, material, count, bindings);
+    return survRSetupMaterialBindingv(window, material, count, bindings);
 }
 
 int survRSetCurrentMaterial(Window* window, SurvMaterial* material) {
