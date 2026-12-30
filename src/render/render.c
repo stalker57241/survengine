@@ -630,23 +630,30 @@ fail:
 
 int attachVulkan(Window* window) {
     uint32_t api_version = VK_API_VERSION_1_4;
-    if (vkEnumerateInstanceVersion(&api_version) != VK_SUCCESS) goto fail;
-    if (api_version < VK_API_VERSION_1_3) goto fail;
+    if (vkEnumerateInstanceVersion(&api_version) != VK_SUCCESS) {
+        printf("Failed to enum vulkan version\n");
+        goto fail;
+    }
+    if (api_version < VK_API_VERSION_1_3) {
+        printf("VK_API version too low\n");
+        goto fail;
+    }
     api_version = MIN(api_version, VK_API_VERSION_1_4);
 
     VkSurfaceKHR surface = VK_NULL_HANDLE;
-    if (!SDL_Vulkan_CreateSurface(window->source_win, renderEngine.instance, NULL, &surface)) goto fail;
+    if (!SDL_Vulkan_CreateSurface(window->source_win, renderEngine.instance, NULL, &surface)) {
+        printf("Failed to create surface. Error: %s\n", SDL_GetError());
+        goto fail;
+    }
     window->surface = surface;
-
-
-
-
 
     int window_width, window_height;
     if (!SDL_GetWindowSizeInPixels(
         window->source_win, &window_width, &window_height
-    )) goto fail;
-
+    )) {
+        printf("Failed to get window size\n");
+        goto fail;
+    }
     window->swapchain = createSwapchainKHR(
         getRenderEngine()->physical_device,
         getRenderEngine()->device,
@@ -661,7 +668,10 @@ int attachVulkan(Window* window) {
         &window->extent_height,
         NULL
     );
-    if (window->swapchain == VK_NULL_HANDLE) goto fail;
+    if (window->swapchain == VK_NULL_HANDLE) {
+        printf("Failed to create swapchain\n");
+        goto fail;
+    }
 
 
     VkCommandBufferAllocateInfo cmd_buffers_alloca_info = {
