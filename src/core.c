@@ -34,6 +34,20 @@ void survSetApplicationVersion(unsigned int major, unsigned int minor, unsigned 
 unsigned int survGetApplicationVersion( void ) {
     return appversion;
 }
+
+/*!
+    \retval NULL, when no base path available
+    \retval Base path to runtime, when no `path` provided
+    \retval 'Base/`path`; when `path` provided
+*/
+char* survPathAbsolute(const char* path) {
+    const char* base = SDL_GetBasePath();
+    if (path == NULL) return base;
+    if (base == NULL) return NULL;
+    char* newpath = NULL;
+    if (SDL_asprintf(&newpath, "%s%s", base, path) < 0) return NULL;
+    return newpath;
+}
 #ifndef ENGINE_FRAMEWORK
 int survInitWindower() {
     if (!SDL_Init(SDL_INIT_VIDEO)) {

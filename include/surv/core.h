@@ -50,6 +50,9 @@ int survRenderInit( void );
 
 void survDestroyWindower( void );
 void survRenderDestroy( void );
+
+char* survPathAbsolute(const char* path);
+
 #endif /* ENGINE_FRAMEWORK */
 
 #ifdef __cplusplus
