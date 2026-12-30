@@ -63,7 +63,7 @@ static void onInit ( Payload* payload ) {
 
 	setupParams(data);
 	
-	survRSpawnTexture(payload->rootwin, "testpic.png", &data->triangletex);
+	survRSpawnTexture(payload->rootwin, survPathAbsolute("testpic.png"), &data->triangletex);
 	
 	SurvVertexAttribute attrs[] = {
 		{0, 0, SURV_VERTEX_VEC3, offsetof(Vertex, pos)},
