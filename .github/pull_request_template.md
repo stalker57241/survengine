@@ -25,4 +25,4 @@ Closes #
 Please check the box that applies to this Pull Request:
 
 - [ ] **Human-authored (`root` branch):** I wrote this code myself by hand (AI was used at most for proofreading/catching typos), so I am targeting `root`.
-- [ ] **AI-assisted (`experimental-AI` branch):** An AI agent/LLM helped generate or write
+- [ ] **AI-assisted (`experimental-AI` branch):** An AI agent/LLM helped generate or write code in this PR, so I am targeting `experimental-AI`.
