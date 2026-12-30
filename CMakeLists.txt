@@ -53,7 +53,7 @@ add_library(survrender src/render/window.c
 
 target_compile_definitions(survrender PRIVATE ENGINE RENDER)
 
-target_link_libraries(survrender PUBLIC SDL3::SDL3 Vulkan::Vulkan GPUOpen::VulkanMemoryAllocator PRIVATE survheaders gl stb::image vma)
+target_link_libraries(survrender PUBLIC SDL3::SDL3 Vulkan::Vulkan GPUOpen::VulkanMemoryAllocator PRIVATE survheaders gl stb::image survvma)
 
 add_library(survcore
     src/core.c
@@ -67,7 +67,10 @@ if (UNIX)
 endif()
 
 if (SURV_ENGINE_FRAMEWORK)
-    target_compile_definitions(survcore PRIVATE ENGINE_FRAMEWORK)
+    message("Engine compiled in framework mode")
+    target_compile_definitions(survcore PUBLIC ENGINE_FRAMEWORK)
+else()
+    message("Engine compiled in library mode")
 endif()
 add_library(${PROJECT_NAME} ALIAS survcore)
 

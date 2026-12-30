@@ -19,6 +19,11 @@
 
 #define MAX_DELTA_TIME 0.1
 
+#ifdef ENGINE_FRAMEWORK
+#define SURV_STATIC static
+#else
+#define SURV_STATIC
+#endif
 static const char* appname = "surv-app";
 static unsigned int appversion = SURV_MAKE_VERSION(0, 0, 1);
 
@@ -48,28 +53,26 @@ char* survPathAbsolute(const char* path) {
     if (SDL_asprintf(&newpath, "%s%s", base, path) < 0) return NULL;
     return newpath;
 }
-#ifndef ENGINE_FRAMEWORK
-int survInitWindower() {
+SURV_STATIC int survInitWindower() {
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         fprintf( stderr, "Failed to init SDL\n");
         return FAIL;
     }
     return OK;
 }
-int survRenderInit() {
+SURV_STATIC int survRenderInit() {
     if (initVulkan ( ) == FAIL) {
         fprintf( stderr, "Failed to init Vulkan\n");
         return FAIL;
     }
     return OK;
 }
-void survDestroyWindower() {
+SURV_STATIC void survDestroyWindower() {
     SDL_Quit();
 }
-void survRenderDestroy() {
+SURV_STATIC void survRenderDestroy() {
     destroyVulkan ( );
 }
-#endif /* !ENGINE_FRAMEWORK */
 #ifdef ENGINE_FRAMEWORK
 static struct {
     int status;
@@ -153,10 +156,12 @@ static void applyScene ( void ) {
 
 int main ( int argc, const char* argv[] ) {
     survInitWindower();
+    survRenderInit();
     state.status = preinit ( );
     stbi_set_flip_vertically_on_load(true);
     if ( survRSpawnWindow ( &state.payload.rootwin, state.title, DEFAULT_WIDTH, DEFAULT_HEIGHT, 0, 0 ) != OK ) {
-		return FAIL;
+		printf("Failed to create window\n");
+        return FAIL;
 	}
     if (state.status != 0) {
         state.playing = 0;

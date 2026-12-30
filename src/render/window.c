@@ -24,9 +24,15 @@ static int window_count = 0;
     \retval -1 (`FAIL`) when failed
 */
 int survRSpawnWindow(Window** pwindow, const char* name, unsigned int width, unsigned int height, unsigned int x, unsigned int y) {
-    if (pwindow == NULL) return FAIL;
+    if (pwindow == NULL) {
+        printf("No pwindow catches it\n");
+        return FAIL;
+    }
     Window* window = calloc(1, sizeof(struct Window));
-    if (window == NULL) return FAIL;
+    if (window == NULL) {
+        printf("Failed to alloc window\n");
+        return FAIL;
+    }
 
     window->source_win = SDL_CreateWindow(
         name,
@@ -35,12 +41,14 @@ int survRSpawnWindow(Window** pwindow, const char* name, unsigned int width, uns
         (SDL_WINDOW_VULKAN)
     );
     if (window->source_win == NULL) {
+        printf("Failed to create real window\n");
         free(window);
         return FAIL;
     }
     SDL_SetWindowPosition(window->source_win, x, y);
 
     if (attachVulkan(window) != OK) {
+        printf("Failed to attach vulkan\n");
         SDL_DestroyWindow(window->source_win);
         free(window);
         return FAIL;
