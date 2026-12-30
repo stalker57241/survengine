@@ -39,6 +39,26 @@ void survSetApplicationVersion(unsigned int major, unsigned int minor, unsigned 
 unsigned int survGetApplicationVersion( void ) {
     return appversion;
 }
+int survLog(const char* fmt, ...) {
+    va_list args;
+    va_list argscopy;
+    va_start(args, fmt);
+    va_copy(argscopy, args);
+    long length = vsnprintf(NULL, 0, fmt, argscopy);
+    if (length == 0) {
+        return 0;
+    }
+    va_end(argscopy);
+    char* buffer = calloc(length + 1, sizeof(char));
+    if (buffer == NULL) {
+        return -1;
+    }
+    vsnprintf(buffer, length + 1, fmt, args);
+    va_end(args);
+    SDL_Log(buffer);
+    free(buffer);
+    return length;
+}
 
 /*!
     \retval NULL, when no base path available

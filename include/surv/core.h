@@ -38,6 +38,7 @@ void survSetApplicationVersion(unsigned int major, unsigned int minor, unsigned 
 unsigned int survGetApplicationVersion(void);
 
 char* survPathAbsolute(const char* path);
+int survLog(const char* fmt, ...);
 
 #ifdef ENGINE_FRAMEWORK
 void survLoadScene ( const Scene* );
