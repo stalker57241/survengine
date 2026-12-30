@@ -20,3 +20,9 @@ Closes #
 - [ ] Existing examples in the `examples/` directory build and run properly.
 - [ ] If new public API was added, header comments (`include/surv/`) and documentation are updated.
 - [ ] No temporary build artifacts or local IDE configuration files are committed.
+
+## Authorship & Target Branch Check
+Please check the box that applies to this Pull Request:
+
+- [ ] **Human-authored (`root` branch):** I wrote this code myself by hand (AI was used at most for proofreading/catching typos), so I am targeting `root`.
+- [ ] **AI-assisted (`experimental-AI` branch):** An AI agent/LLM helped generate or write
