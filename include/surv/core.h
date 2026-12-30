@@ -50,6 +50,9 @@ int survRenderInit( void );
 
 void survDestroyWindower( void );
 void survRenderDestroy( void );
+
+int survLog(const char* fmt, ...);
+
 #endif /* ENGINE_FRAMEWORK */
 
 #ifdef __cplusplus
